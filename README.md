@@ -42,6 +42,7 @@ python scripts/run_lexicon_features.py  # + Hu & Liu / MPQA markers -> results/l
 python scripts/run_expansion.py     # GloVe-expanded lexicon, margin tuned on validation -> results/expansion_*.json/csv
 python scripts/run_negation.py      # three negation methods, k tuned on validation -> results/negation_*.json/csv
 python scripts/run_ablation_crossdomain.py  # ablation + cross-domain tests -> results/accuracy_by_domain.csv etc.
+python scripts/run_statistics.py    # CIs, McNemar tests, domain distances, saved predictions
 python tests/test_core.py            # unit tests
 ```
 
@@ -82,7 +83,14 @@ must be placed in `data/raw/mpqa/` by hand after the request form.
   - [x] Three negation methods implemented and compared on IMDB (k tuned on validation)
   - [x] Combined model and full IMDB ablation
   - [x] Cross-domain tests on the six available target domains
+  - [x] Precision, recall, accuracy and confusion matrix for every model and domain (`results/metrics_by_domain.csv`)
+  - [ ] MPQA lexicon features (waiting for the lexicon file) and Drugs.com domain (withdrawn; decision pending)
 - [ ] Week 4 – domain distances, word polarities, confidence intervals, significance tests
+  - [x] 95% bootstrap confidence intervals for every accuracy
+  - [x] McNemar tests for every model pair on every test set (Holm-corrected)
+  - [x] Jensen–Shannon distance of each domain from IMDB vs accuracy drop, Spearman correlation
+  - [ ] Per-domain word polarities and the polarity flip table
+  - [ ] Accuracy by text-length band
 - [ ] Week 5 – error analysis, agreement check, report
 
 ## Results so far
@@ -279,6 +287,77 @@ Change vs baseline (percentage points):
   IMDB training (1–3% for the other domains), and Hu & Liu words make up only 2.4% of its
   tokens (6–7% elsewhere): financial sentiment is often carried by factual words such as
   *profit*, *rose* or *decline*, which are not opinion words.
+
+### Confidence intervals and significance (`results/metrics_by_domain.csv`, `results/mcnemar_tests.csv`)
+
+Every accuracy now has a 95% percentile bootstrap interval (1,000 resamples), and every
+pair of the six models is compared on each test set with an exact McNemar test
+(McNemar, 1947); p-values are Holm-corrected over the 15 pairs within each test set.
+All predictions are saved in `results/predictions/` (labels only, no text).
+
+| Test set | Baseline (95% CI) | Combined (95% CI) |
+|---|---|---|
+| IMDB test (25,000) | 0.809 [0.803, 0.813] | 0.830 [0.825, 0.835] |
+| DVD (2,000) | 0.775 [0.756, 0.792] | 0.808 [0.791, 0.824] |
+| Books (2,000) | 0.761 [0.742, 0.781] | 0.796 [0.779, 0.814] |
+| Yelp (2,000) | 0.673 [0.651, 0.694] | 0.749 [0.729, 0.769] |
+| Kitchen (2,000) | 0.665 [0.644, 0.684] | 0.733 [0.713, 0.751] |
+| Electronics (2,000) | 0.634 [0.614, 0.655] | 0.704 [0.683, 0.722] |
+| Financial news (1,208) | 0.589 [0.561, 0.618] | 0.614 [0.585, 0.642] |
+
+Holm-corrected McNemar p-values for the key comparisons (* = significant at 0.05):
+
+| Comparison | IMDB test | Books | DVD | Electr. | Kitchen | Yelp | Fin. |
+|---|---|---|---|---|---|---|---|
+| Baseline vs + Hu & Liu | <0.001* | 0.88 | 0.003* | <0.001* | <0.001* | <0.001* | <0.001* |
+| Baseline vs NOT_ k = 2 | <0.001* | <0.001* | 0.002* | <0.001* | <0.001* | <0.001* | 1.00 |
+| Baseline vs combined | <0.001* | <0.001* | <0.001* | <0.001* | <0.001* | <0.001* | 0.001* |
+| + Hu & Liu vs + expanded | 0.86 | 1.00 | 1.00 | 1.00 | 0.29 | 0.44 | 1.00 |
+| + Hu & Liu vs flipped | 0.54 | 0.003* | 0.58 | 0.018* | 0.003* | 0.60 | 1.00 |
+| Flipped vs combined | <0.001* | 0.002* | 0.005* | <0.001* | 0.011* | <0.001* | 1.00 |
+
+- **The combined model is significantly better than the baseline on every test set**,
+  including financial news, and significantly better than every single feature design
+  on IMDB test and all five review domains (not on financial news, where only
+  `NOT_` k = 2 is beaten).
+- **The GloVe expansion never differs significantly from Hu & Liu alone**, on any test
+  set, confirming the Week 2 finding that it adds nothing.
+- **Lexicon flipping is significant only on books, electronics and kitchen**, not on
+  IMDB itself, so its in-domain gain (+0.07) is within noise.
+- **Correction to the earlier reading:** the +0.6 gain of Hu & Liu on books is not
+  significant (p = 0.88); the lexicon helps on books only together with negation.
+- **Negation (NOT_ k = 2) does not change financial news at all** (p = 1.00), consistent
+  with only 1% of its sentences being negated.
+
+### Domain distance vs accuracy drop (`results/domain_distance.json`, `results/figures/distance_vs_drop.png`)
+
+Distance is the Jensen–Shannon divergence (Lin, 1991) between a domain's unigram
+distribution and that of IMDB training text. Because the domains differ about tenfold in
+size, and a small sample alone makes a distribution look distant, both sides are
+estimated from equal samples of 20,000 tokens (mean of 10 repeats; standard deviation
+≤ 0.003). IMDB test, at 0.166, gives the in-domain floor of this measure.
+
+| Domain | JS divergence (bits) | Drop, baseline (points) | Drop, combined (points) |
+|---|---|---|---|
+| IMDB test (reference) | 0.166 | – | – |
+| DVD | 0.173 | 3.4 | 2.3 |
+| Books | 0.214 | 4.7 | 3.5 |
+| Electronics | 0.270 | 17.4 | 12.7 |
+| Kitchen | 0.272 | 14.3 | 9.7 |
+| Yelp | 0.273 | 13.5 | 8.1 |
+| Financial news | 0.499 | 21.9 | 21.6 |
+
+![Distance vs drop](results/figures/distance_vs_drop.png)
+
+- **Distance orders the domains as expected**: DVD, which is closest to movies, is
+  barely farther from IMDB than IMDB test itself; financial news is three times as far.
+- **The drop grows with distance**: Spearman ρ = 0.77 for both models (p = 0.07, n = 6).
+  As planned in the proposal, with six domains this is suggestive, not conclusive.
+- **Distance does not explain everything.** Electronics, kitchen and Yelp are equally
+  distant (0.270–0.273) yet lose 13.5–17.4 points; and the combined model shrinks the drop
+  by 4.7–5.4 points on these three but by only 0.3 on financial news. The features recover
+  part of the gap where the *sentiment* vocabulary is shared, but not where the domain
+  expresses sentiment in different words.
 
 ### Preprocessing notes
 
