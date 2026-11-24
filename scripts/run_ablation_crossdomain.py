@@ -12,7 +12,6 @@ expansion; MPQA will be added when the lexicon file arrives.
 Outputs: results/ablation_crossdomain.json, results/accuracy_by_domain.csv,
          results/delta_by_domain.csv
 """
-import csv
 import json
 import os
 import sys
@@ -23,36 +22,19 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from sentiment.data import TARGET_DOMAINS, load_imdb, load_target, train_val_split
 from sentiment.evaluate import report
-from sentiment.features import combined, negate_words, with_flipped_lexicon, with_lexicon
-from sentiment.lexicons import coverage, load_hu_liu
+from sentiment.lexicons import coverage
+from sentiment.models import EXPANSION_MARGIN, NEGATION_K, build_models
 from sentiment.naive_bayes import NaiveBayes
 from sentiment.preprocess import tokenize
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESULTS = os.path.join(ROOT, "results")
-K = 2
-
-
-def load_expanded(hl):
-    lex = dict(hl)
-    with open(os.path.join(RESULTS, "expanded_lexicon.csv"), encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            lex.setdefault(row["word"], 1 if row["label"] == "positive" else -1)
-    return lex
 
 
 def main():
     t0 = time.time()
-    hl = load_hu_liu()
-    exp = load_expanded(hl)
-    models = {
-        "baseline": None,
-        "+hu_liu": with_lexicon(hl),
-        "+expanded": with_lexicon(exp),
-        f"NOT_k{K}": negate_words(K),
-        f"+hu_liu_flip_k{K}": with_flipped_lexicon(hl, k=K),
-        "combined": combined(exp, k=K),
-    }
+    models, lexicons = build_models()
+    hl, exp = lexicons["hu_liu"], lexicons["expanded"]
 
     train, val = train_val_split(load_imdb("train"), n_val=5000, seed=42)
     sets = {"imdb_val": val, "imdb_test": load_imdb("test")}
@@ -100,7 +82,7 @@ def main():
             f.write(name + "," + ",".join(
                 f"{100 * (r[s]['accuracy'] - base[s]['accuracy']):+.2f}" for s in sets_order) + "\n")
     with open(os.path.join(RESULTS, "ablation_crossdomain.json"), "w", newline="\n") as f:
-        json.dump({"settings": {"negation_k": K, "expansion_margin": 0.15,
+        json.dump({"settings": {"negation_k": NEGATION_K, "expansion_margin": EXPANSION_MARGIN,
                                 "expanded_lexicon_size": len(exp), "hu_liu_size": len(hl)},
                    "domain_diagnostics": diag, "results": results}, f, indent=2)
     print(json.dumps(diag, indent=1))

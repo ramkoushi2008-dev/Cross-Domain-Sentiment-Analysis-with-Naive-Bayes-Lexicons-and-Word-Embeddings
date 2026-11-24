@@ -132,6 +132,29 @@ def test_combined_looks_up_lexicon_before_not_marking():
     assert combined(lex, k=2)(toks) == ["not", "NOT_good", ",", "boring", "film", "LEX_NEG", "LEX_NEG"]
 
 
+def test_mcnemar_and_holm():
+    from sentiment.stats import holm, mcnemar
+    y = [1] * 20
+    a = [1] * 15 + [0] * 5          # A right on the first 15
+    b = [1] * 10 + [0] * 10         # B right on the first 10
+    r = mcnemar(y, a, b)
+    assert r["a_only_correct"] == 5 and r["b_only_correct"] == 0
+    assert abs(r["p_value"] - 2 * 0.5 ** 5) < 1e-12        # exact two-sided binomial
+    assert mcnemar(y, a, a)["p_value"] == 1.0
+    assert holm([0.01, 0.04, 0.03]) == [0.03, 0.06, 0.06]
+
+
+def test_bootstrap_ci_and_js():
+    from sentiment.stats import bootstrap_ci, js_divergence
+    y = [1] * 1000
+    pred = [1] * 800 + [0] * 200
+    lo, hi = bootstrap_ci(y, pred)
+    assert lo < 0.8 < hi and 0.02 < hi - lo < 0.07          # ~ +-1.96*sqrt(.16/1000)
+    same, _, _ = js_divergence(["a", "b"] * 500, ["a", "b"] * 500, n_tokens=1000, repeats=2)
+    disjoint, _, _ = js_divergence(["a"] * 100, ["b"] * 100, n_tokens=100, repeats=1)
+    assert same < 0.01 and abs(disjoint - 1.0) < 1e-12
+
+
 class _FakeKV:
     """Tiny stand-in for gensim KeyedVectors with 2-d vectors."""
     def __init__(self, vecs):
