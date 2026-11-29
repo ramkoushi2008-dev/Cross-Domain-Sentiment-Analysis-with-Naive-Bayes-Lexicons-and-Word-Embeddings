@@ -43,6 +43,8 @@ python scripts/run_expansion.py     # GloVe-expanded lexicon, margin tuned on va
 python scripts/run_negation.py      # three negation methods, k tuned on validation -> results/negation_*.json/csv
 python scripts/run_ablation_crossdomain.py  # ablation + cross-domain tests -> results/accuracy_by_domain.csv etc.
 python scripts/run_statistics.py    # CIs, McNemar tests, domain distances, saved predictions
+python scripts/run_polarity.py      # word polarity per domain, flip table, lexicon stability
+python scripts/run_length_bands.py  # accuracy by text length (uses saved predictions)
 python tests/test_core.py            # unit tests
 ```
 
@@ -89,8 +91,8 @@ must be placed in `data/raw/mpqa/` by hand after the request form.
   - [x] 95% bootstrap confidence intervals for every accuracy
   - [x] McNemar tests for every model pair on every test set (Holm-corrected)
   - [x] Jensen–Shannon distance of each domain from IMDB vs accuracy drop, Spearman correlation
-  - [ ] Per-domain word polarities and the polarity flip table
-  - [ ] Accuracy by text-length band
+  - [x] Per-domain word polarities and the polarity flip table
+  - [x] Accuracy by text-length band
 - [ ] Week 5 – error analysis, agreement check, report
 
 ## Results so far
@@ -358,6 +360,101 @@ estimated from equal samples of 20,000 tokens (mean of 10 repeats; standard devi
   by 4.7–5.4 points on these three but by only 0.3 on financial news. The features recover
   part of the gap where the *sentiment* vocabulary is shared, but not where the domain
   expresses sentiment in different words.
+
+### Word polarity across domains (`results/polarity_*.csv`, `results/context_words.csv`, `results/lexicon_word_stability.csv`)
+
+A word's learned polarity in a domain is its smoothed Naive Bayes log ratio on that
+domain's own labelled texts, polarity(w) = log P(w | pos) − log P(w | neg), for words
+seen at least 10 times; |polarity| ≥ 0.7 (about twice as likely in one class) counts as
+*strong*. IMDB polarity comes from the 20,000 training reviews and each target domain
+from its 2,000-text test sample. Because the targets are 10× smaller, a **control** is
+added: a balanced 2,000-review sample of IMDB test, the same domain at the same size,
+which shows how much disagreement sampling noise alone produces.
+
+| | IMDB control | DVD | Books | Yelp | Electr. | Kitchen | Fin. news |
+|---|---|---|---|---|---|---|---|
+| Polarity rank correlation with IMDB (Spearman) | 0.548 | 0.474 | 0.383 | 0.323 | 0.261 | 0.251 | 0.141 |
+| Strong IMDB words that flip strongly | 4.5% | 4.3% | 5.5% | 8.2% | 6.6% | 10.9% | 22.6% |
+| Hu & Liu words agreeing in sign with the data | 0.685 | 0.718 | 0.680 | 0.785 | 0.759 | 0.786 | (11 words) |
+| … agreeing *strongly* (same sign, ≥ 0.7) | 0.295 | 0.356 | 0.271 | 0.495 | 0.441 | 0.443 | – |
+
+- **Polarity stability follows domain distance.** Correlation with IMDB polarity falls
+  from 0.47 (DVD) to 0.14 (financial news), in nearly the same order as the
+  Jensen–Shannon distance. DVD and books flip no more often than the same-domain control
+  (4–6%), while kitchen flips at 2.4 times the noise rate and financial news at 5 times.
+- **Lexicon labels fit product and restaurant reviews better than movie reviews**, even
+  at equal sample size: about half of Hu & Liu words are strongly polar in the expected
+  direction in Yelp, electronics and kitchen reviews, against under a third in movie
+  reviews. In movie reviews many negative lexicon words describe the plot, not the
+  reviewer's opinion: *tragic* (+1.06), *crime* (+0.55), *dark* (+0.32) and *disturbing*
+  (+0.09) are neutral or even positive there. This explains the cross-domain result that
+  lexicon features help most in exactly these domains.
+
+**Context-dependent words chosen in advance** (from the sentiment literature, before
+looking at the data), polarity with count in brackets:
+
+| Word | IMDB | Electronics | Kitchen | Yelp | Books |
+|---|---|---|---|---|---|
+| *thin* | −0.63 (252) | +1.04 (17) | −0.69 (52) | +0.41 (42) | −0.88 (23) |
+| *fast* | −0.26 (574) | +0.94 (79) | +0.44 (49) | +0.83 (91) | +0.60 (36) |
+| *loud* | −0.42 (320) | +0.57 (61) | −0.27 (35) | −0.76 (35) | – |
+| *expensive* | −0.43 (101) | +0.40 (102) | −0.26 (60) | −0.11 (80) | −0.63 (22) |
+| *heavy* | +0.05 (289) | +0.64 (44) | +0.98 (115) | +1.33 (14) | −0.63 (25) |
+| *predictable* | −1.06 (692) | – | – | – | −1.84 (21) |
+
+*thin* (a thin plot vs a thin laptop), *fast* and *loud* (loud speakers) change sign
+between movies and products; *predictable* stays negative wherever it occurs. The
+proposal's own example, *unpredictable*, is positive in movies (+0.92, 62 times) but too
+rare in the 2,000-text target samples to be measured, a limit of the sample sizes.
+
+**Polarity flip table** (`results/polarity_flip_table.csv`): 30 words are strongly
+polar in IMDB and strongly polar the other way in some domain (alphabetic words, at
+least 20 occurrences in both). Two of them flip in the IMDB control as well, so roughly
+that share is noise. Clear cases:
+
+| Word | Hu & Liu | IMDB | Flipped in | Likely reason |
+|---|---|---|---|---|
+| *convenient* | positive | −0.75 | kitchen +1.90 | "conveniently" contrived plots vs convenient appliances |
+| *knife* | negative | −0.74 | kitchen +0.73 | a violent scene vs a product being reviewed |
+| *charged* | – | +0.70 | Yelp −2.48 | "charged" (overcharged) is a complaint in restaurants |
+| *manager* | – | +0.73 | Yelp −1.53 | asking for the manager signals a bad visit |
+| *fixed* | – | +0.78 | electronics −1.42 | a product that had to be fixed |
+| *loved* | positive | +1.09 | electronics −0.80 | plausibly "loved it until it broke"; to check in error analysis |
+
+**Lexicon words the data contradicts.** Of 270 Hu & Liu words present in at least four
+domains, 146 have the opposite sign in at least one. Some are contradicted almost
+everywhere, because of how they are used rather than what they mean: *complaint*
+(negative label, positive in all 6 domains: "my only complaint is…"), *better*
+(positive label, negative in 5 of 6: "could have been better"), *excited* (negative in
+all 6: "I was so excited… but"), *decent* and *fair* (faint praise), and *regret*
+(positive in all 5: "you won't regret it", a negation). These are the contrast,
+faint-praise and negation patterns the error analysis will label.
+
+### Accuracy by text length (`results/accuracy_by_length.csv`)
+
+| Test set | < 50 tokens | 50–149 | 150–299 | ≥ 300 |
+|---|---|---|---|---|
+| IMDB test | 0.831 / 0.854 | 0.815 / 0.847 | 0.800 / 0.822 | 0.815 / 0.825 |
+| Books | 0.749 / 0.808 | 0.772 / 0.804 | 0.785 / 0.817 | 0.712 / 0.737 |
+| DVD | 0.751 / 0.785 | 0.776 / 0.807 | 0.773 / 0.804 | 0.794 / 0.830 |
+| Electronics | 0.643 / 0.729 | 0.643 / 0.716 | 0.635 / 0.677 | 0.542 / 0.600 |
+| Kitchen | 0.693 / 0.778 | 0.666 / 0.737 | 0.649 / 0.687 | (72 texts) |
+| Yelp | 0.763 / 0.826 | 0.659 / 0.760 | 0.640 / 0.698 | 0.653 / 0.707 |
+| Financial news | 0.590 / 0.615 | (25 texts) | – | – |
+
+Baseline / combined accuracy; bands under 100 texts are not reported.
+
+- **In movie reviews length hardly matters, but in product and restaurant reviews
+  longer texts are classified worse.** Yelp falls from 0.763 (short) to 0.640 (150–299
+  tokens), electronics from 0.643 to 0.542 (≥ 300). A plausible explanation, to be
+  checked in the error analysis: long reviews contain more domain-specific, non-opinion
+  words, each carrying an IMDB-learned bias that Naive Bayes adds up, and long product
+  reviews often narrate a problem before the verdict.
+- **Length does not explain the financial-news failure.** Short texts are the easiest
+  in every other target domain (0.64–0.76), yet financial sentences, almost all under 50
+  tokens, stay at 0.59: the problem there is vocabulary, not length.
+- **The combined model helps most on short texts** (+6 to +9 points under 50 tokens in
+  electronics, kitchen and Yelp), where each lexicon marker is a larger share of the evidence.
 
 ### Preprocessing notes
 
