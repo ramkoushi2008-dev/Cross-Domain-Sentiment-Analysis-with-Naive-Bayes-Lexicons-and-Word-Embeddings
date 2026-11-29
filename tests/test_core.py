@@ -155,6 +155,24 @@ def test_bootstrap_ci_and_js():
     assert same < 0.01 and abs(disjoint - 1.0) < 1e-12
 
 
+def test_domain_polarity_agreement_and_flips():
+    import math
+    from sentiment.polarity import domain_polarity, flips, lexicon_agreement
+    docs = [["good", "plot"], ["good", "fun"], ["bad", "plot"], ["bad", "slow"]]
+    y = [1, 1, 0, 0]
+    pol = domain_polarity(docs, y, min_count=1)
+    # V = {good, plot, fun, bad, slow} = 5; 4 tokens per class
+    assert math.isclose(pol["good"][0], math.log(3 / 9) - math.log(1 / 9))
+    assert math.isclose(pol["plot"][0], 0.0) and pol["plot"][1] == 2
+    assert "fun" not in domain_polarity(docs, y, min_count=2)
+    agr = lexicon_agreement(pol, {"good": 1, "bad": -1, "slow": 1, "absent": 1})
+    assert agr["n_shared"] == 3 and math.isclose(agr["agree"], 2 / 3) and math.isclose(agr["flipped"], 1 / 3)
+    polarities = {"imdb": {"slow": (-1.0, 50), "good": (1.0, 90)},
+                  "kitchen": {"slow": (0.9, 30), "good": (1.2, 40)}}
+    f = flips(polarities, strength=0.7)
+    assert [r[0] for r in f] == ["slow"] and math.isclose(f[0][3], 0.9)
+
+
 class _FakeKV:
     """Tiny stand-in for gensim KeyedVectors with 2-d vectors."""
     def __init__(self, vecs):
