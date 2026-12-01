@@ -17,3 +17,7 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
+
+# Error-analysis sheets contain review text: kept local, never committed
+annotation/*.xlsx
+~$*.xlsx

@@ -173,6 +173,28 @@ def test_domain_polarity_agreement_and_flips():
     assert [r[0] for r in f] == ["slow"] and math.isclose(f[0][3], 0.9)
 
 
+def test_error_sampling_and_kappa():
+    from sentiment.annotation import cohen_kappa, sample_errors
+    gold = [1, 1, 0, 0, 1, 0]
+    preds = {"a": [0, 0, 0, 1, 1, 0],    # errors at 0, 1, 3
+             "b": [0, 1, 1, 0, 1, 0]}    # errors at 0, 2
+    s = sample_errors(gold, preds, ["a", "b"], per_model=2, seed=1)
+    idx = [i for i, _ in s]
+    assert len(idx) == len(set(idx))                           # no text twice
+    assert all(gold[i] != preds[m][i] for i, m in s)          # every sample is that model's error
+    from_a = {i for i, m in s if m == "a"}
+    from_b = {i for i, m in s if m == "b"}
+    assert len(from_a) == 2 and from_a <= {0, 1, 3}
+    assert from_b == {0, 2} - from_a                           # b takes its unused errors (<= 2)
+    assert s == sample_errors(gold, preds, ["a", "b"], per_model=2, seed=1)   # deterministic
+    # kappa: 2 categories, worked example
+    a = ["x", "x", "y", "y", "x", "y", "x", "x", "y", "y"]
+    b = ["x", "x", "y", "x", "x", "y", "y", "x", "y", "y"]
+    # p_o = 0.8, p_e = 0.5*0.5 + 0.5*0.5 = 0.5 -> kappa = 0.6
+    assert abs(cohen_kappa(a, b) - 0.6) < 1e-12
+    assert cohen_kappa(["x"] * 3, ["x"] * 3) == 1.0
+
+
 class _FakeKV:
     """Tiny stand-in for gensim KeyedVectors with 2-d vectors."""
     def __init__(self, vecs):

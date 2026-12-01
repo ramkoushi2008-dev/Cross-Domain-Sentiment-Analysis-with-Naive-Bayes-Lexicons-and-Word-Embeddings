@@ -45,6 +45,8 @@ python scripts/run_ablation_crossdomain.py  # ablation + cross-domain tests -> r
 python scripts/run_statistics.py    # CIs, McNemar tests, domain distances, saved predictions
 python scripts/run_polarity.py      # word polarity per domain, flip table, lexicon stability
 python scripts/run_length_bands.py  # accuracy by text length (uses saved predictions)
+python scripts/make_error_sheet.py  # error-analysis sheet to label (see annotation/GUIDE.md)
+python scripts/run_error_analysis.py  # summarise labels, Cohen's kappa between passes
 python tests/test_core.py            # unit tests
 ```
 
@@ -94,6 +96,11 @@ must be placed in `data/raw/mpqa/` by hand after the request form.
   - [x] Per-domain word polarities and the polarity flip table
   - [x] Accuracy by text-length band
 - [ ] Week 5 – error analysis, agreement check, report
+  - [x] Error sample (210 errors: 30 per test set, 10 from each of three models), labelling
+        sheet, guide and analysis scripts
+  - [ ] Labelling pass 1 (in progress)
+  - [ ] Re-labelling 10% after at least a week, Cohen's kappa
+  - [ ] Final report
 
 ## Results so far
 
@@ -455,6 +462,29 @@ Baseline / combined accuracy; bands under 100 texts are not reported.
   tokens, stay at 0.59: the problem there is vocabulary, not length.
 - **The combined model helps most on short texts** (+6 to +9 points under 50 tokens in
   electronics, kitchen and Yelp), where each lexicon marker is a larger share of the evidence.
+
+### Error analysis setup (`annotation/GUIDE.md`, `results/error_analysis/`)
+
+For each of the seven test sets, 30 misclassified texts are sampled from the saved
+predictions: 10 errors each from the baseline, the best single feature design on
+validation (Hu & Liu with negation flipping, val 0.847) and the combined model, with no
+text sampled twice (210 in total; list in `results/error_analysis/sample_manifest.csv`).
+Each is labelled with one primary cause from the proposal's scheme: negation, contrast,
+sarcasm, context-dependent polarity, domain vocabulary, or other; the guide gives
+definitions, a fixed tie-break order and the rule separating context-dependent polarity
+from domain vocabulary. Rows are shuffled so the annotator cannot see which model an item
+came from.
+
+Because each model's items are a random sample of *its* errors, the cause mix per model
+and the share of baseline errors that the combined model fixes are computed only from the
+items sampled from that model (counting every item a model gets wrong would over-weight
+errors shared by several models). In the current sample the combined model fixes 13 of
+the 70 baseline errors.
+
+A random 10% is re-labelled at least seven days after pass 1, blind to the first labels,
+and agreement is reported as Cohen's kappa, κ = (p<sub>o</sub> − p<sub>e</sub>) / (1 − p<sub>e</sub>)
+(Cohen, 1960). The labelling sheets contain review text and stay local
+(git-ignored); only item ids and labels are committed.
 
 ### Preprocessing notes
 
