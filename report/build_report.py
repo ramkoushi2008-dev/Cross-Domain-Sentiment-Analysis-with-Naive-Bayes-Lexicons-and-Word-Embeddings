@@ -72,6 +72,9 @@ polsum = rjson("polarity_summary.json")
 lengths = rcsv("accuracy_by_length.csv")
 neg = rjson("negation_imdb.json")
 manifest = list(csv.DictReader(open(os.path.join(EA, "sample_manifest.csv"))))
+adapt = {(r["features"], r["domain"], r["variant"]): r for r in rcsv("adaptation_by_domain.csv")}
+adapt_j = rjson("adaptation.json")
+embl = {(r["domain"], r["words"]): r for r in rcsv("embedding_vs_learned.csv")}
 labelled = os.path.exists(os.path.join(EA, "causes_by_domain.csv"))
 agreement = rjson("error_analysis/agreement.json") if os.path.exists(os.path.join(EA, "agreement.json")) else None
 FINAL = labelled and agreement is not None
@@ -200,8 +203,12 @@ def build():
             f"Holm-corrected). Lexicon features transfer better than they help in-domain, while the embedding "
             f"expansion adds topical rather than evaluative words and gives no significant gain. Negation works best "
             f"with a short scope of {best_k} words. The accuracy drop grows with the Jensen–Shannon distance of a "
-            f"domain from IMDB (Spearman ρ = {rho:.2f}, six domains), word polarities become less stable with "
-            f"distance, and outside movies the baseline mostly misses positive texts.", abstract), Spacer(1, 4)]
+            f"domain from IMDB (Spearman ρ = {rho:.2f}, p = {rho_p:.3f}, six domains), word polarities become less "
+            f"stable with distance, and outside movies the baseline mostly misses positive texts. As an extension, "
+            f"unsupervised adaptation shows that re-centring the decision threshold on unlabelled target text helps "
+            f"(mean {adapt_j['mean_over_targets']['combined']['source']:.3f} → "
+            f"{adapt_j['mean_over_targets']['combined']['balance']:.3f}), while semi-supervised EM does not.",
+            abstract), Spacer(1, 4)]
 
     # 1 ----------------------------------------------------------------------
     s += [P("1. Introduction", h1),
@@ -268,7 +275,9 @@ def build():
           P("HTML tags are removed, text is lower-cased and tokenized with a regular expression. Stopwords are kept, "
             "because standard lists remove <i>not</i>, <i>never</i> and <i>but</i>. The clitic <i>n't</i> is split off "
             "(<i>didn't</i> → <i>did n't</i>), clause punctuation is kept because it bounds negation scope, accented "
-            "letters stay inside words, decimals stay whole, and emoticons such as <i>&lt;/3</i> are kept as text."),
+            "letters stay inside words, decimals stay whole, and emoticons such as <i>&lt;/3</i> are kept as text. "
+            "The Yelp texts store escape sequences as literal characters (a backslash and <i>n</i> for a line break in "
+            "48% of reviews, escaped quotes and Unicode codes); they are decoded before tokenizing."),
           P("4.2 Classifier", h2),
           P("Multinomial Naive Bayes with add-one smoothing, from my Assignment 3. A document <i>d</i> is assigned "
             "ĉ = argmax<sub>c</sub> [ log P(c) + Σ<sub>w∈d</sub> n(w,d) · log P(w|c) ], with P(c) = N<sub>c</sub>/N and "
@@ -309,7 +318,16 @@ def build():
             "the baseline, the best single design on validation and the combined model; 210 in total) and labelled "
             "with one cause: negation, contrast, sarcasm, context-dependent polarity, domain vocabulary or other. A "
             "random 10% is re-labelled at least a week later and compared with Cohen's kappa, "
-            "κ = (p<sub>o</sub> − p<sub>e</sub>)/(1 − p<sub>e</sub>) (Cohen, 1960).")]
+            "κ = (p<sub>o</sub> − p<sub>e</sub>)/(1 − p<sub>e</sub>) (Cohen, 1960)."),
+          P("4.6 Extension: unsupervised domain adaptation", h2),
+          P("The IMDB model is adapted to each target domain using that domain's texts without their labels (a "
+            "transductive setting: labels only score the result). <b>Balance</b> is class-mass normalisation (Zhu et "
+            "al., 2003): all target log-odds are shifted by one constant so that the expected share of positive "
+            "predictions equals the source prior (0.5); it assumes the target's class balance is like the source's, "
+            "which holds for these balanced test sets. <b>EM</b> is semi-supervised Naive Bayes (Nigam et al., 2000): "
+            "the target texts' posteriors P(c|d) are used as fractional counts, weighted by λ, to re-estimate the model, "
+            "for up to 10 iterations. <b>EM + balance</b> applies the shift in every E-step. λ ∈ {0.1, 0.3, 1, 3, 10} is "
+            "chosen leave-one-domain-out (best mean accuracy on the other five domains), so no test label picks it.")]
 
     # 5 ----------------------------------------------------------------------
     s += [P("5. Results", h1), P("5.1 RQ1: feature designs on IMDB", h2)]
@@ -386,12 +404,16 @@ def build():
     s += [KeepTogether([table(rows, [4.4 * cm, 3.6 * cm, 3.2 * cm, 3.2 * cm]),
                         P("Table 4. Distance from IMDB training text and accuracy drop from IMDB test (points).", cap)]),
           Image(fig_dist, width=W * 0.78, height=W * 0.78 * 3.4 / 6.4),
-          P(f"Figure 2. Domain distance vs accuracy drop (Spearman ρ = {rho:.2f}, p = {rho_p:.2f}, n = 6).", cap),
+          P(f"Figure 2. Domain distance vs accuracy drop (Spearman ρ = {rho:.2f}, p = {rho_p:.3f}, n = 6).", cap),
           P("Distance orders the domains as expected: DVD is barely farther from IMDB than IMDB test itself, financial "
-            "news three times as far. The drop grows with distance, but with six domains this is suggestive, not "
-            "conclusive. Distance does not explain everything: electronics, kitchen and Yelp are equally distant yet "
-            "lose different amounts, and the combined model recovers about five points on each of them but almost "
-            "nothing on financial news, where sentiment is expressed in different words.")]
+            f"news three times as far. The drop grows with distance (ρ = {rho:.2f}, p = {rho_p:.3f}); the correlation is "
+            "significant, but it rests on six points. The features recover part of the drop where the sentiment "
+            "vocabulary is shared — "
+            + ", ".join(f"{100 * (dist['distances'][x]['drop_baseline'] - dist['distances'][x]['drop_combined']):.1f} "
+                        f"points on {SET_NAME[x].lower() if x != 'yelp' else 'Yelp'}"
+                        for x in ["amazon_electronics", "amazon_kitchen", "yelp"])
+            + f" — but only {100 * (dist['distances']['finphrase']['drop_baseline'] - dist['distances']['finphrase']['drop_combined']):.1f} "
+              "on financial news, where sentiment is expressed in different words.")]
 
     s += [P("5.3 RQ3: word polarity across domains", h2)]
     order = ["imdb_2k", "amazon_dvd", "amazon_books", "yelp", "amazon_electronics", "amazon_kitchen", "finphrase"]
@@ -411,12 +433,30 @@ def build():
             "size. In movie reviews many negative lexicon words describe the plot: <i>tragic</i> "
             "(+1.06), <i>crime</i> (+0.55) and <i>dark</i> (+0.32) are neutral or positive there. This explains why "
             "lexicon features transfer so well.")]
+    er = [["Strongly polar words", *[SHORT.get(d, SET_NAME[d]) for d in order]]]
+    for grp, label in (("lexicon", "Hu & Liu words: GloVe / label"), ("other", "Other words: GloVe")):
+        cells = []
+        for d in order:
+            r = embl.get((d, grp))
+            if not r or not r["glove_sign_agrees_on_strong"]:
+                cells.append("–")
+            elif grp == "lexicon":
+                cells.append(f"{float(r['glove_sign_agrees_on_strong']):.2f} / {float(r['hu_liu_sign_agrees_on_strong']):.2f}")
+            else:
+                cells.append(f"{float(r['glove_sign_agrees_on_strong']):.2f}")
+        er.append([label, *cells])
+    s += [table(er, [4.3 * cm] + [(W - 4.3 * cm) / 7] * 7,
+                caption="Table 6. Share of strongly polar words whose embedding polarity (leave-one-out GloVe score) has "
+                        "the sign learned from each domain's data, compared with the Hu &amp; Liu label. For lexicon words "
+                        "GloVe nearly matches the hand-built labels; for all other words it is close to chance, which is "
+                        "why the expanded lexicon adds nothing. Financial news is the exception."),
+          ]
     cw = [["Word", "IMDB", "Electronics", "Kitchen", "Yelp", "Books"]]
     for w in ["thin", "fast", "loud", "expensive", "heavy", "predictable"]:
         r = ctx[w]
         cw.append([f"<i>{w}</i>", *[(r[d] or "–") for d in ["imdb", "amazon_electronics", "amazon_kitchen", "yelp", "amazon_books"]]])
     s += [table(cw, [2.6 * cm] + [(W - 2.6 * cm) / 5] * 5,
-                caption="Table 6. Polarity (count) of context-dependent words chosen before looking at the data. "
+                caption="Table 7. Polarity (count) of context-dependent words chosen before looking at the data. "
                         "<i>thin</i> (thin plot vs thin laptop), <i>fast</i> and <i>loud</i> change sign between movies "
                         "and products; <i>predictable</i> stays negative. The proposal's <i>unpredictable</i> is too rare "
                         "in the 2,000-text targets to measure.")]
@@ -429,7 +469,7 @@ def build():
     contra = ", ".join(f"<i>{w}</i> ({lexstab[w]['label']} label, contradicted in {lexstab[w]['contradict']} of "
                        f"{lexstab[w]['domains']} domains)" for w in ["complaint", "better", "excited", "regret"])
     s += [table(ft, [3 * cm, 2.5 * cm, 2.2 * cm, 4 * cm],
-                caption=f"Table 7. Examples from the polarity flip table ({polsum['n_flip_words']} words after filtering; "
+                caption=f"Table 8. Examples from the polarity flip table ({polsum['n_flip_words']} words after filtering; "
                         f"{polsum['n_flip_words_in_imdb_control']} also flip in the IMDB control, i.e. noise)."),
           P(f"Of {polsum['lexicon_words_in_4plus_domains']} lexicon words present in at least four domains, "
             f"{polsum['lexicon_words_contradicted_somewhere']} have the opposite sign somewhere. Some are contradicted "
@@ -444,13 +484,46 @@ def build():
         lrows.append([SET_NAME[x], *[(f"{float(by[b]['acc_baseline']):.3f} / {float(by[b]['acc_combined']):.3f}"
                                       if b in by and by[b]["too_small"] == "False" else "–") for b in bands]])
     s += [table(lrows, [3.2 * cm] + [(W - 3.2 * cm) / 4] * 4,
-                caption="Table 8. Baseline / combined accuracy by text length; bands with fewer than 100 texts omitted."),
+                caption="Table 9. Baseline / combined accuracy by text length; bands with fewer than 100 texts omitted."),
           P("In movie reviews length hardly matters, but longer product and restaurant reviews are classified worse. "
             "Short texts are the easiest in every other domain, so length does not explain the financial-news failure: "
             "the problem there is vocabulary.")]
 
+    # extension
+    fig_ad = os.path.join(FIG, "adaptation.png")
+    doms = ["amazon_dvd", "amazon_books", "yelp", "amazon_kitchen", "amazon_electronics", "finphrase"]
+    mean_a = adapt_j["mean_over_targets"]
+    rows = [["Combined model", *[SHORT.get(d, SET_NAME[d]) for d in doms], "Mean"]]
+    for v, label in (("source", "Source"), ("balance", "+ balance"), ("em", "+ EM"), ("em+bal", "+ EM + balance")):
+        cells = []
+        for d in doms:
+            r = adapt[("combined", d, v)]
+            if v == "source":
+                cells.append(f"{float(r['accuracy']):.3f}")
+            else:
+                sig = r["p_vs_source"] and float(r["p_vs_source"]) < 0.05
+                cells.append(f"{float(r['change_vs_source_points']):+.1f}{'*' if sig else ''}")
+        rows.append([label, *cells, f"{mean_a['combined'][v]:.3f}"])
+    el_s, el_b = adapt[("combined", "amazon_electronics", "source")], adapt[("combined", "amazon_electronics", "balance")]
+    s += [P("5.4 Extension: can unlabelled target text close the gap?", h2),
+          table(rows, [3.4 * cm] + [(W - 5.2 * cm) / 6] * 6 + [1.8 * cm],
+                caption="Table 10. Accuracy of the combined model (first row) and change in points after unsupervised "
+                        "adaptation; * = significant vs the source model (exact McNemar). Last column: mean of the six domains."),
+          Image(fig_ad, width=W, height=W * 2.8 / 7.2),
+          P("Figure 3. The combined model before and after adaptation (results/adaptation_by_domain.csv).", cap),
+          B(f"<b>Plain EM collapses.</b> Starting from a model biased toward negative, EM trusts its own guesses and "
+            f"drifts until almost every text is predicted negative (mean {mean_a['combined']['em']:.3f})."),
+          B(f"<b>Re-centring the threshold helps most</b> (mean {mean_a['combined']['source']:.3f} → "
+            f"{mean_a['combined']['balance']:.3f}). On electronics positive recall rises from "
+            f"{float(el_s['pos_recall']):.2f} to {float(el_b['pos_recall']):.2f}. Much of the cross-domain error is a "
+            "miscalibrated decision threshold, not missing knowledge."),
+          B(f"<b>EM + balance adds nothing beyond balance</b> (mean {mean_a['combined']['em+bal']:.3f}). The target words it "
+            "learns from 2,000 unlabelled texts are mostly brand and product names (<i>router</i>, <i>netgear</i>, "
+            "<i>warranty</i> negative; <i>cupcakes</i>, <i>gelato</i> positive): topic associations rather than sentiment, "
+            "the same weakness as the GloVe expansion.")]
+
     # error analysis
-    s += [P("5.4 RQ3: error analysis", h2)]
+    s += [P("5.5 RQ3: error analysis", h2)]
     if labelled:
         cbd = list(csv.DictReader(open(os.path.join(EA, "causes_by_domain.csv"))))
         causes = ["negation", "contrast", "sarcasm", "context_dependent_polarity", "domain_vocabulary", "other"]
@@ -460,12 +533,12 @@ def build():
         for r in cbd:
             rows.append([SET_NAME.get(r["test_set"], r["test_set"]), r["n"], *[f"{100 * float(r[c]):.0f}%" for c in causes]])
         s += [table(rows, [2.6 * cm, 0.9 * cm] + [(W - 3.5 * cm) / 6] * 6,
-                    caption="Table 9. Share of each error cause per test set (labelled errors).")]
+                    caption="Table 12. Share of each error cause per test set (labelled errors).")]
         fx = list(csv.DictReader(open(os.path.join(EA, "fixed_by_combined.csv"))))
         rows = [["Cause", "Baseline errors", "Fixed by combined", "Share"]] + \
                [[short[r["cause"]], r["baseline_errors"], r["fixed_by_combined"], f"{100 * float(r['share_fixed']):.0f}%"] for r in fx]
         s += [table(rows, [3.5 * cm, 3 * cm, 3.2 * cm, 2 * cm],
-                    caption="Table 10. Baseline errors (sampled from the baseline) fixed by the combined model, by cause.")]
+                    caption="Table 13. Baseline errors (sampled from the baseline) fixed by the combined model, by cause.")]
         if agreement:
             s += [P(f"Re-labelling {agreement['n_items']} items at least a week later gave observed agreement "
                     f"{agreement['observed_agreement']:.2f} and Cohen's κ = {agreement['cohen_kappa']:.2f}.")]
@@ -488,25 +561,32 @@ def build():
           B(f"<b>RQ2.</b> All designs lose accuracy outside movies, and the loss grows with distance (ρ = {rho:.2f}). "
             "Lexicon-based designs transfer best: a general lexicon is independent of movie vocabulary, and its labels "
             "fit product and restaurant reviews even better than movie reviews. Most of the transfer failure is missed "
-            "positive texts; a likely reason, which the error analysis is designed to test, is that praise in these "
-            "domains uses vocabulary the movie-trained model has not learned."),
+            "positive texts. Part of this is a shifted decision threshold, which the extension partly corrects without "
+            "labels; the rest, plausibly praise in vocabulary the movie-trained model has not learned, is what the "
+            "error analysis is designed to test."),
           B("<b>RQ3.</b> Word polarity becomes less stable with distance; some words flip sign with the domain "
             "(<i>thin</i>, <i>fast</i>, <i>convenient</i>) and some lexicon words are contradicted by how they are "
             "used (<i>complaint</i>, <i>better</i>). "
-            + ("The error analysis quantifies these phenomena (Section 5.4)." if labelled else
-               "The error analysis (Section 5.4, pending) will quantify these phenomena."))]
+            + ("The error analysis quantifies these phenomena (Section 5.5)." if labelled else
+               "The error analysis (Section 5.5, pending) will quantify these phenomena.")),
+          B("<b>Extension.</b> Without any target labels, re-centring the decision threshold recovers part of the "
+            "cross-domain loss, while learning target vocabulary with EM does not: from a few thousand texts, both EM "
+            "and embeddings pick up what words are about, not how the writer feels.")]
     s += [P("7. Limitations", h1),
-          P("Six target domains (Drugs.com unavailable) make the distance–drop relation suggestive only. MPQA could not "
+          P("Six target domains (Drugs.com unavailable): the distance–drop correlation is significant but rests on six "
+            "points. MPQA could not "
             "be included. Target samples of 2,000 texts limit word-level polarity estimates, which the same-size "
             "control quantifies but cannot remove. Domains differ in text length (25 to 270 tokens). The error "
             "analysis has a single annotator, so its consistency check is within one person, not between annotators. "
-            "All models are trained on movie reviews only; no target-domain data is used for training.")]
+            "All main models are trained on movie reviews only. The extension uses the target test texts, without "
+            "labels, as its unlabelled data, and its balance step assumes the target class balance matches the source's.")]
     s += [P("8. Conclusion", h1),
           P("A simple, interpretable classifier makes it possible to isolate each feature design and to look inside its "
             "failures. General-purpose lexicon features and short negation scopes give small in-domain gains but larger, "
             "significant gains across domains, while embedding-based lexicon expansion does not help. The remaining "
-            "cross-domain gap shows up as missed positive texts and as words whose polarity depends on the domain, "
-            "which points to vocabulary the movie domain never taught.")]
+            "cross-domain gap shows up as missed positive texts and as words whose polarity depends on the domain. Part "
+            "of it is a miscalibrated decision threshold that can be corrected without labels; the rest points to "
+            "vocabulary the movie domain never taught.")]
     s += [P("Ethics and licences", h2),
           P("All resources are free for non-commercial research; raw data is never redistributed (the repository holds "
             "download scripts and text-free results), and the error-analysis sheets that contain review text stay local. "
@@ -534,6 +614,7 @@ REFERENCES = [
     "Maas, A. L., Daly, R. E., Pham, P. T., Huang, D., Ng, A. Y., &amp; Potts, C. (2011). Learning Word Vectors for Sentiment Analysis. <i>ACL 2011</i>, 142–150.",
     "Malo, P., Sinha, A., Korhonen, P., Wallenius, J., &amp; Takala, P. (2014). Good Debt or Bad Debt: Detecting Semantic Orientations in Economic Texts. <i>JASIST</i>, 65(4), 782–796.",
     "McNemar, Q. (1947). Note on the Sampling Error of the Difference between Correlated Proportions or Percentages. <i>Psychometrika</i>, 12(2), 153–157.",
+    "Nigam, K., McCallum, A. K., Thrun, S., &amp; Mitchell, T. (2000). Text Classification from Labeled and Unlabeled Documents using EM. <i>Machine Learning</i>, 39(2–3), 103–134.",
     "Pan, S. J., Ni, X., Sun, J.-T., Yang, Q., &amp; Chen, Z. (2010). Cross-Domain Sentiment Classification via Spectral Feature Alignment. <i>WWW 2010</i>, 751–760.",
     "Pang, B., &amp; Lee, L. (2004). A Sentimental Education: Sentiment Analysis Using Subjectivity Summarization Based on Minimum Cuts. <i>ACL 2004</i>, 271–278.",
     "Pang, B., &amp; Lee, L. (2008). Opinion Mining and Sentiment Analysis. <i>Foundations and Trends in Information Retrieval</i>, 2(1–2), 1–135.",
@@ -546,6 +627,7 @@ REFERENCES = [
     "Wiegand, M., Balahur, A., Roth, B., Klakow, D., &amp; Montoyo, A. (2010). A Survey on the Role of Negation in Sentiment Analysis. <i>Workshop on Negation and Speculation in NLP</i>, 60–68.",
     "Wilson, T., Wiebe, J., &amp; Hoffmann, P. (2005). Recognizing Contextual Polarity in Phrase-Level Sentiment Analysis. <i>HLT/EMNLP 2005</i>, 347–354.",
     "Zhang, X., Zhao, J., &amp; LeCun, Y. (2015). Character-level Convolutional Networks for Text Classification. <i>NeurIPS 2015</i>, 649–657.",
+    "Zhu, X., Ghahramani, Z., &amp; Lafferty, J. (2003). Semi-Supervised Learning Using Gaussian Fields and Harmonic Functions. <i>ICML 2003</i>, 912–919.",
     "Software: NLTK (Bird et al., 2009), gensim (Řehůřek and Sojka, 2010), scikit-learn (Pedregosa et al., 2011), SciPy (Virtanen et al., 2020), pandas (McKinney, 2010), NumPy (Harris et al., 2020), Matplotlib (Hunter, 2007), Hugging Face Datasets (Lhoest et al., 2021); full entries in the repository README.",
 ]
 
