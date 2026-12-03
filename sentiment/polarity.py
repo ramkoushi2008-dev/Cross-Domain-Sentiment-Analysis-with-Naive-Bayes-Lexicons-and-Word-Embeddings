@@ -65,4 +65,4 @@ def flips(polarities, source="imdb", strength=0.7):
                 best = max(best, min(abs(lr), abs(lr_src)))
         if best > 0:
             out.append((w, lr_src, row, best))
-    return sorted(out, key=lambda r: -r[3])
+    return sorted(out, key=lambda r: (-r[3], r[0]))   # ties broken by word: reproducible order

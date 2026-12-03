@@ -65,6 +65,24 @@ def polarity_gaps(words, seed_lexicon, kv, k=10):
     return dict(zip(words, gaps.tolist()))
 
 
+def polarity_gaps_loo(words, seed_lexicon, kv, k=10):
+    """Like polarity_gaps, but a seed word is never among its own nearest neighbours
+    (leave-one-out), so lexicon words get an honest embedding polarity too."""
+    pos = [w for w, p in seed_lexicon.items() if p == 1 and w in kv.key_to_index]
+    neg = [w for w, p in seed_lexicon.items() if p == -1 and w in kv.key_to_index]
+    W, P, N = _unit_rows(kv, words), _unit_rows(kv, pos), _unit_rows(kv, neg)
+    sp, sn = W @ P.T, W @ N.T
+    pos_idx = {w: i for i, w in enumerate(pos)}
+    neg_idx = {w: i for i, w in enumerate(neg)}
+    for r, w in enumerate(words):
+        if w in pos_idx:
+            sp[r, pos_idx[w]] = -np.inf
+        if w in neg_idx:
+            sn[r, neg_idx[w]] = -np.inf
+    gaps = _mean_top_k(sp, k) - _mean_top_k(sn, k)
+    return dict(zip(words, gaps.tolist()))
+
+
 def label_by_margin(gaps, margin):
     """Words whose |gap| exceeds the margin, labelled +1 / -1."""
     return {w: (1 if g > 0 else -1) for w, g in gaps.items() if abs(g) > margin}

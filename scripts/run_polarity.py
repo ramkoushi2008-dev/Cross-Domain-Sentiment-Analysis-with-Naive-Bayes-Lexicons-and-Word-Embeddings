@@ -23,6 +23,8 @@ Outputs:
   results/lexicon_word_stability.csv - each Hu & Liu word present in >= 4 domains: in how
                                     many it agrees with / contradicts its lexicon label
   results/context_words.csv       - polarity of pre-chosen context-dependent words
+  results/embedding_vs_learned.csv - how well the GloVe (leave-one-out) polarity predicts each
+                                    domain's learned polarity, for lexicon and other words
 
     python scripts/run_polarity.py
 """
@@ -38,7 +40,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scipy.stats import spearmanr
 
 from sentiment.data import TARGET_DOMAINS, balanced_sample, load_imdb, load_target, train_val_split
-from sentiment.expansion import load_glove, polarity_gaps
+from sentiment.expansion import load_glove, polarity_gaps, polarity_gaps_loo
 from sentiment.lexicons import load_hu_liu
 from sentiment.polarity import domain_polarity, flips, lexicon_agreement, sign
 from sentiment.preprocess import tokenize
@@ -115,6 +117,28 @@ def main():
                           **{d: round(v, 3) for d, v in present.items()}})
     words.sort(key=lambda r: (-r["contradict"], r["word"]))
 
+    # 4. embedding polarity vs learned polarity (proposal step 5): leave-one-out GloVe score
+    #    for every alphabetic word seen in any domain, compared with each domain's own polarity
+    vocab = sorted({w for p in pol.values() for w in p if _ALPHA.match(w) and w in kv.key_to_index})
+    emb = {}
+    for i in range(0, len(vocab), 2000):
+        emb.update(polarity_gaps_loo(vocab[i:i + 2000], hl, kv))
+    emb_rows = []
+    for d, p in pol.items():
+        for group, keep in (("lexicon", lambda w: w in hl), ("other", lambda w: w not in hl)):
+            ws = [w for w in p if w in emb and keep(w)]
+            if len(ws) < 20:
+                continue
+            rho, _ = spearmanr([emb[w] for w in ws], [p[w][0] for w in ws])
+            strong = [w for w in ws if abs(p[w][0]) >= STRONG]
+            emb_agree = (sum(1 for w in strong if sign(emb[w]) == sign(p[w][0])) / len(strong)) if strong else None
+            row = {"domain": d, "words": group, "n": len(ws), "spearman_glove_vs_learned": rho,
+                   "n_strong": len(strong), "glove_sign_agrees_on_strong": emb_agree}
+            if group == "lexicon":
+                row["hu_liu_sign_agrees_on_strong"] = (sum(1 for w in strong if hl[w] == sign(p[w][0])) / len(strong)
+                                                       if strong else None)
+            emb_rows.append(row)
+
     # save
     os.makedirs(RESULTS, exist_ok=True)
     with open(os.path.join(RESULTS, "polarity_stability.csv"), "w", newline="") as f:
@@ -141,6 +165,14 @@ def main():
             lab = {1: "positive", -1: "negative"}.get(hl.get(w), "-")
             f.write(f"{w},{lab}," + ",".join(f"{pol[d][w][0]:.2f} ({pol[d][w][1]})" if w in pol[d] else ""
                                             for d in pol) + "\n")
+    with open(os.path.join(RESULTS, "embedding_vs_learned.csv"), "w", newline="") as f:
+        cols = ["domain", "words", "n", "spearman_glove_vs_learned", "n_strong",
+                "glove_sign_agrees_on_strong", "hu_liu_sign_agrees_on_strong"]
+        w_ = csv.DictWriter(f, fieldnames=cols, lineterminator="\n")
+        w_.writeheader()
+        for r in emb_rows:
+            w_.writerow({k: (f"{v:.4f}" if isinstance(v, float) else ("" if v is None else v))
+                         for k, v in r.items()})
     with open(os.path.join(RESULTS, "polarity_summary.json"), "w", newline="\n") as f:
         json.dump({"min_count": MIN_COUNT, "strong_threshold": STRONG, "stability": stability,
                    "n_flip_words": len(all_flips),
@@ -164,6 +196,9 @@ def main():
     print(f"\n{len(words)} lexicon words in >=4 domains; most contradicted:")
     for r in words[:12]:
         print(r)
+    print("\nembedding vs learned:")
+    for r in emb_rows:
+        print({k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items()})
     print(f"done in {time.time() - t0:.0f}s")
 
 

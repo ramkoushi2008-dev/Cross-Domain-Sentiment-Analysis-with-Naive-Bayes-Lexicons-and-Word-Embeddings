@@ -220,6 +220,20 @@ def test_expansion_gaps_margin_and_seed_priority():
     assert rows[0]["accuracy"] == 0.5 and rows[1]["labelled"] == 1 and rows[1]["accuracy"] == 1.0
 
 
+def test_polarity_gaps_leave_one_out():
+    from sentiment.expansion import polarity_gaps, polarity_gaps_loo
+    kv = _FakeKV({"good": [1, 0], "great": [0.9, 0.1], "bad": [0, 1], "awful": [0.1, 0.9]})
+    seed = {"good": 1, "great": 1, "bad": -1, "awful": -1}
+    # with k=1, plain scoring lets "good" match itself (cos = 1); LOO must use "great" instead
+    plain = polarity_gaps(["good"], seed, kv, k=1)["good"]
+    loo = polarity_gaps_loo(["good"], seed, kv, k=1)["good"]
+    import numpy as np
+    great = np.array([0.9, 0.1]) / np.linalg.norm([0.9, 0.1])
+    awful = np.array([0.1, 0.9]) / np.linalg.norm([0.1, 0.9])
+    assert abs(plain - (1.0 - awful[0])) < 1e-6
+    assert abs(loo - (great[0] - awful[0])) < 1e-6 and loo < plain
+
+
 def test_candidate_words_filters():
     from sentiment.expansion import candidate_words
     kv = _FakeKV({"plot": [1, 0], "good": [1, 0], "rare": [0, 1], "well-made": [1, 1], "!": [0, 1]})
