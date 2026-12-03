@@ -47,6 +47,7 @@ python scripts/run_polarity.py      # word polarity per domain, flip table, lexi
 python scripts/run_length_bands.py  # accuracy by text length (uses saved predictions)
 python scripts/make_error_sheet.py  # error-analysis sheet to label (see annotation/GUIDE.md)
 python scripts/run_error_analysis.py  # summarise labels, Cohen's kappa between passes
+python report/build_report.py       # final report PDF, built from results/ -> report/final_report.pdf
 python tests/test_core.py            # unit tests
 ```
 
@@ -100,7 +101,7 @@ must be placed in `data/raw/mpqa/` by hand after the request form.
         sheet, guide and analysis scripts
   - [ ] Labelling pass 1 (in progress)
   - [ ] Re-labelling 10% after at least a week, Cohen's kappa
-  - [ ] Final report
+  - [ ] Final report (draft in `report/final_report.pdf`; error-analysis section pending)
 
 ## Results so far
 
