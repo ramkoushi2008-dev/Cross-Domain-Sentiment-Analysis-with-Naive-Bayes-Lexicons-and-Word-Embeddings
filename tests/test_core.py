@@ -33,6 +33,15 @@ def test_tokenize_edge_cases():
     assert tokenize("well-made, must_see") == ["well-made", ",", "must", "_", "see"]
 
 
+def test_unescape_yelp():
+    from sentiment.data import unescape_yelp
+    bs = chr(92)
+    raw = "Great food." + bs + "n" + bs + "nThe staff said " + bs + '"hi' + bs + '".'
+    assert unescape_yelp(raw) == 'Great food.  The staff said "hi".'
+    assert tokenize(unescape_yelp(raw))[:5] == ["great", "food", ".", "the", "staff"]
+    assert unescape_yelp("caf" + bs + "u00e9 " + bs + "u00e0 la") == "café à la"
+
+
 def test_train_val_split_is_stratified_and_disjoint():
     docs = [(f"d{i}", i % 2) for i in range(100)]
     train, val = train_val_split(docs, n_val=20, seed=0)
@@ -193,6 +202,43 @@ def test_error_sampling_and_kappa():
     # p_o = 0.8, p_e = 0.5*0.5 + 0.5*0.5 = 0.5 -> kappa = 0.6
     assert abs(cohen_kappa(a, b) - 0.6) < 1e-12
     assert cohen_kappa(["x"] * 3, ["x"] * 3) == 1.0
+
+
+def test_nb_from_counts_matches_fit_and_em_learns_new_words():
+    from sentiment.adaptation import em_adapt, nb_from_counts, posteriors
+    X = [Counter("good fun".split()), Counter("good".split()), Counter("bad dull".split()), Counter("bad".split())]
+    y = [1, 1, 0, 0]
+    fit = NaiveBayes().fit(X, y)
+    cnt = {c: Counter() for c in (0, 1)}
+    for x, l in zip(X, y):
+        cnt[l].update(x)
+    built = nb_from_counts(cnt, Counter(y))
+    assert built.V == fit.V and all(abs(built.loglik[c][w] - fit.loglik[c][w]) < 1e-12
+                                    for c in (0, 1) for w in fit.V)
+    p = posteriors(fit, Counter(["good"]))
+    assert abs(p[0] + p[1] - 1) < 1e-12 and p[1] > 0.5
+    # target texts: "tasty" never appears in the source but co-occurs with "good"
+    X_t = [Counter("good tasty".split()), Counter("tasty good".split()), Counter("bad soggy".split()),
+           Counter("soggy bad".split()), Counter(["tasty"]), Counter(["soggy"])]
+    before = fit.predict([Counter(["tasty"]), Counter(["soggy"])])
+    nb, pred, hist = em_adapt(X, y, X_t, lam=1.0, iterations=5)
+    assert "tasty" not in fit.V and "tasty" in nb.V
+    assert nb.predict([Counter(["tasty"]), Counter(["soggy"])]) == [1, 0]
+    assert pred == nb.predict(X_t)   # without balance, predictions are the model's own
+    assert before[0] == before[1]    # before adaptation both words are unknown: no distinction
+    assert hist[0]["iteration"] == 0 and len(hist) >= 2
+
+
+def test_class_mass_normalisation():
+    from sentiment.adaptation import _sigmoid, balance_shift, balanced_predict
+    s = [-6.0, -4.0, -3.0, -2.0, -1.0, 5.0]          # a model biased toward negative
+    t = balance_shift(s, 0.5)
+    assert abs(sum(_sigmoid(v - t) for v in s) / len(s) - 0.5) < 1e-6
+    X = [Counter(["good"])] * 3 + [Counter(["bad"])] * 3
+    nb = NaiveBayes().fit([Counter(["good"])] + [Counter(["bad"])] * 9, [1] + [0] * 9)
+    assert nb.predict(X) == [0] * 6                  # prior 9:1 negative swamps one "good"
+    pred, _ = balanced_predict(nb, X, 0.5)
+    assert pred == [1, 1, 1, 0, 0, 0]
 
 
 class _FakeKV:

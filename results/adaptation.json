@@ -1,0 +1,1470 @@
+{
+  "lambdas": [
+    0.1,
+    0.3,
+    1.0,
+    3.0,
+    10.0
+  ],
+  "iterations": 10,
+  "source_positive_share": 0.5,
+  "by_domain": {
+    "baseline/amazon_books/em": {
+      "lambda_chosen": 0.1,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.525,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.5285,
+          "changed": 0.0085
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.528,
+          "changed": 0.0005
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.5285,
+          "changed": 0.0005
+        },
+        {
+          "iteration": 4,
+          "pos_rate": 0.529,
+          "changed": 0.0005
+        },
+        {
+          "iteration": 5,
+          "pos_rate": 0.5295,
+          "changed": 0.0005
+        },
+        {
+          "iteration": 6,
+          "pos_rate": 0.5295,
+          "changed": 0.0
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.7615,
+        "0.3": 0.7645,
+        "1.0": 0.7595,
+        "3.0": 0.752,
+        "10.0": 0.7295
+      }
+    },
+    "baseline/amazon_books/em+bal": {
+      "lambda_chosen": 0.1,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.501,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.4995,
+          "changed": 0.0075
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.5,
+          "changed": 0.0025
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.5005,
+          "changed": 0.0015
+        },
+        {
+          "iteration": 4,
+          "pos_rate": 0.5005,
+          "changed": 0.0
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.7565,
+        "0.3": 0.752,
+        "1.0": 0.7545,
+        "3.0": 0.746,
+        "10.0": 0.742
+      }
+    },
+    "baseline/amazon_dvd/em": {
+      "lambda_chosen": 0.1,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.4485,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.4465,
+          "changed": 0.005
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.4445,
+          "changed": 0.002
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.4445,
+          "changed": 0.0
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.7735,
+        "0.3": 0.7695,
+        "1.0": 0.7635,
+        "3.0": 0.7475,
+        "10.0": 0.7305
+      }
+    },
+    "baseline/amazon_dvd/em+bal": {
+      "lambda_chosen": 0.1,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.4955,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.4975,
+          "changed": 0.006
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.497,
+          "changed": 0.0015
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.497,
+          "changed": 0.0
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.775,
+        "0.3": 0.775,
+        "1.0": 0.7785,
+        "3.0": 0.7785,
+        "10.0": 0.7735
+      }
+    },
+    "baseline/amazon_electronics/em": {
+      "lambda_chosen": 0.1,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.214,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.0995,
+          "changed": 0.1145
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.067,
+          "changed": 0.0325
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.062,
+          "changed": 0.005
+        },
+        {
+          "iteration": 4,
+          "pos_rate": 0.0605,
+          "changed": 0.0015
+        },
+        {
+          "iteration": 5,
+          "pos_rate": 0.0595,
+          "changed": 0.001
+        },
+        {
+          "iteration": 6,
+          "pos_rate": 0.0595,
+          "changed": 0.0
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.5465,
+        "0.3": 0.5165,
+        "1.0": 0.507,
+        "3.0": 0.503,
+        "10.0": 0.504
+      }
+    },
+    "baseline/amazon_electronics/em+bal": {
+      "lambda_chosen": 0.1,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.4985,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.5055,
+          "changed": 0.063
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.5075,
+          "changed": 0.029
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.5085,
+          "changed": 0.01
+        },
+        {
+          "iteration": 4,
+          "pos_rate": 0.508,
+          "changed": 0.0035
+        },
+        {
+          "iteration": 5,
+          "pos_rate": 0.507,
+          "changed": 0.006
+        },
+        {
+          "iteration": 6,
+          "pos_rate": 0.5055,
+          "changed": 0.0015
+        },
+        {
+          "iteration": 7,
+          "pos_rate": 0.506,
+          "changed": 0.0015
+        },
+        {
+          "iteration": 8,
+          "pos_rate": 0.506,
+          "changed": 0.0
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.657,
+        "0.3": 0.6375,
+        "1.0": 0.6205,
+        "3.0": 0.6245,
+        "10.0": 0.6645
+      }
+    },
+    "baseline/amazon_kitchen/em": {
+      "lambda_chosen": 0.1,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.28,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.1775,
+          "changed": 0.1045
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.144,
+          "changed": 0.0335
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.1295,
+          "changed": 0.0145
+        },
+        {
+          "iteration": 4,
+          "pos_rate": 0.1225,
+          "changed": 0.007
+        },
+        {
+          "iteration": 5,
+          "pos_rate": 0.12,
+          "changed": 0.0025
+        },
+        {
+          "iteration": 6,
+          "pos_rate": 0.118,
+          "changed": 0.002
+        },
+        {
+          "iteration": 7,
+          "pos_rate": 0.118,
+          "changed": 0.0
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.589,
+        "0.3": 0.5345,
+        "1.0": 0.5045,
+        "3.0": 0.5015,
+        "10.0": 0.5025
+      }
+    },
+    "baseline/amazon_kitchen/em+bal": {
+      "lambda_chosen": 0.1,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.501,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.509,
+          "changed": 0.04
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.5065,
+          "changed": 0.0175
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.5075,
+          "changed": 0.007
+        },
+        {
+          "iteration": 4,
+          "pos_rate": 0.5075,
+          "changed": 0.003
+        },
+        {
+          "iteration": 5,
+          "pos_rate": 0.5075,
+          "changed": 0.002
+        },
+        {
+          "iteration": 6,
+          "pos_rate": 0.507,
+          "changed": 0.0035
+        },
+        {
+          "iteration": 7,
+          "pos_rate": 0.508,
+          "changed": 0.001
+        },
+        {
+          "iteration": 8,
+          "pos_rate": 0.508,
+          "changed": 0.002
+        },
+        {
+          "iteration": 9,
+          "pos_rate": 0.5075,
+          "changed": 0.0005
+        },
+        {
+          "iteration": 10,
+          "pos_rate": 0.507,
+          "changed": 0.0005
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.681,
+        "0.3": 0.6645,
+        "1.0": 0.646,
+        "3.0": 0.6525,
+        "10.0": 0.6635
+      }
+    },
+    "baseline/yelp/em": {
+      "lambda_chosen": 0.1,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.2675,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.168,
+          "changed": 0.1005
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.132,
+          "changed": 0.036
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.1215,
+          "changed": 0.0105
+        },
+        {
+          "iteration": 4,
+          "pos_rate": 0.1185,
+          "changed": 0.003
+        },
+        {
+          "iteration": 5,
+          "pos_rate": 0.117,
+          "changed": 0.0015
+        },
+        {
+          "iteration": 6,
+          "pos_rate": 0.115,
+          "changed": 0.002
+        },
+        {
+          "iteration": 7,
+          "pos_rate": 0.1145,
+          "changed": 0.0005
+        },
+        {
+          "iteration": 8,
+          "pos_rate": 0.1145,
+          "changed": 0.0
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.5955,
+        "0.3": 0.529,
+        "1.0": 0.5095,
+        "3.0": 0.5065,
+        "10.0": 0.506
+      }
+    },
+    "baseline/yelp/em+bal": {
+      "lambda_chosen": 0.1,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.51,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.5025,
+          "changed": 0.0445
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.5035,
+          "changed": 0.016
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.502,
+          "changed": 0.0055
+        },
+        {
+          "iteration": 4,
+          "pos_rate": 0.503,
+          "changed": 0.003
+        },
+        {
+          "iteration": 5,
+          "pos_rate": 0.501,
+          "changed": 0.003
+        },
+        {
+          "iteration": 6,
+          "pos_rate": 0.502,
+          "changed": 0.003
+        },
+        {
+          "iteration": 7,
+          "pos_rate": 0.5035,
+          "changed": 0.0025
+        },
+        {
+          "iteration": 8,
+          "pos_rate": 0.503,
+          "changed": 0.0005
+        },
+        {
+          "iteration": 9,
+          "pos_rate": 0.503,
+          "changed": 0.0
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.736,
+        "0.3": 0.6855,
+        "1.0": 0.6655,
+        "3.0": 0.676,
+        "10.0": 0.7375
+      }
+    },
+    "baseline/finphrase/em": {
+      "lambda_chosen": 0.1,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.5927152317880795,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.5968543046357616,
+          "changed": 0.05380794701986755
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.5794701986754967,
+          "changed": 0.02566225165562914
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.5604304635761589,
+          "changed": 0.020695364238410598
+        },
+        {
+          "iteration": 4,
+          "pos_rate": 0.5471854304635762,
+          "changed": 0.013245033112582781
+        },
+        {
+          "iteration": 5,
+          "pos_rate": 0.5347682119205298,
+          "changed": 0.012417218543046357
+        },
+        {
+          "iteration": 6,
+          "pos_rate": 0.5248344370860927,
+          "changed": 0.009933774834437087
+        },
+        {
+          "iteration": 7,
+          "pos_rate": 0.5173841059602649,
+          "changed": 0.0074503311258278145
+        },
+        {
+          "iteration": 8,
+          "pos_rate": 0.5107615894039735,
+          "changed": 0.006622516556291391
+        },
+        {
+          "iteration": 9,
+          "pos_rate": 0.5074503311258278,
+          "changed": 0.0033112582781456954
+        },
+        {
+          "iteration": 10,
+          "pos_rate": 0.5057947019867549,
+          "changed": 0.0016556291390728477
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.5918874172185431,
+        "0.3": 0.6001655629139073,
+        "1.0": 0.5985099337748344,
+        "3.0": 0.5521523178807947,
+        "10.0": 0.5521523178807947
+      }
+    },
+    "baseline/finphrase/em+bal": {
+      "lambda_chosen": 0.1,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.5016556291390728,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.5107615894039735,
+          "changed": 0.06539735099337748
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.5049668874172185,
+          "changed": 0.03890728476821192
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.5099337748344371,
+          "changed": 0.013245033112582781
+        },
+        {
+          "iteration": 4,
+          "pos_rate": 0.5140728476821192,
+          "changed": 0.014072847682119206
+        },
+        {
+          "iteration": 5,
+          "pos_rate": 0.5132450331125827,
+          "changed": 0.0008278145695364238
+        },
+        {
+          "iteration": 6,
+          "pos_rate": 0.5132450331125827,
+          "changed": 0.0016556291390728477
+        },
+        {
+          "iteration": 7,
+          "pos_rate": 0.5124172185430463,
+          "changed": 0.0008278145695364238
+        },
+        {
+          "iteration": 8,
+          "pos_rate": 0.5124172185430463,
+          "changed": 0.0016556291390728477
+        },
+        {
+          "iteration": 9,
+          "pos_rate": 0.5115894039735099,
+          "changed": 0.0008278145695364238
+        },
+        {
+          "iteration": 10,
+          "pos_rate": 0.5107615894039735,
+          "changed": 0.0008278145695364238
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.5918874172185431,
+        "0.3": 0.5993377483443708,
+        "1.0": 0.6034768211920529,
+        "3.0": 0.6059602649006622,
+        "10.0": 0.5927152317880795
+      }
+    },
+    "combined/amazon_books/em": {
+      "lambda_chosen": 0.1,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.5475,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.5505,
+          "changed": 0.009
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.5525,
+          "changed": 0.002
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.552,
+          "changed": 0.0005
+        },
+        {
+          "iteration": 4,
+          "pos_rate": 0.552,
+          "changed": 0.0
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.791,
+        "0.3": 0.7945,
+        "1.0": 0.792,
+        "3.0": 0.7885,
+        "10.0": 0.7815
+      }
+    },
+    "combined/amazon_books/em+bal": {
+      "lambda_chosen": 10.0,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.496,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.4995,
+          "changed": 0.0295
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.499,
+          "changed": 0.0075
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.5,
+          "changed": 0.004
+        },
+        {
+          "iteration": 4,
+          "pos_rate": 0.498,
+          "changed": 0.002
+        },
+        {
+          "iteration": 5,
+          "pos_rate": 0.498,
+          "changed": 0.001
+        },
+        {
+          "iteration": 6,
+          "pos_rate": 0.498,
+          "changed": 0.003
+        },
+        {
+          "iteration": 7,
+          "pos_rate": 0.498,
+          "changed": 0.0
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.7935,
+        "0.3": 0.7885,
+        "1.0": 0.7825,
+        "3.0": 0.7815,
+        "10.0": 0.778
+      }
+    },
+    "combined/amazon_dvd/em": {
+      "lambda_chosen": 0.1,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.4685,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.468,
+          "changed": 0.0035
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.4685,
+          "changed": 0.0005
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.4685,
+          "changed": 0.0
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.8075,
+        "0.3": 0.809,
+        "1.0": 0.8075,
+        "3.0": 0.799,
+        "10.0": 0.7855
+      }
+    },
+    "combined/amazon_dvd/em+bal": {
+      "lambda_chosen": 0.1,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.503,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.5015,
+          "changed": 0.0025
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.501,
+          "changed": 0.0025
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.501,
+          "changed": 0.0
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.808,
+        "0.3": 0.8095,
+        "1.0": 0.8095,
+        "3.0": 0.806,
+        "10.0": 0.804
+      }
+    },
+    "combined/amazon_electronics/em": {
+      "lambda_chosen": 0.1,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.2735,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.168,
+          "changed": 0.1055
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.128,
+          "changed": 0.04
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.112,
+          "changed": 0.016
+        },
+        {
+          "iteration": 4,
+          "pos_rate": 0.1095,
+          "changed": 0.0025
+        },
+        {
+          "iteration": 5,
+          "pos_rate": 0.107,
+          "changed": 0.0025
+        },
+        {
+          "iteration": 6,
+          "pos_rate": 0.106,
+          "changed": 0.001
+        },
+        {
+          "iteration": 7,
+          "pos_rate": 0.105,
+          "changed": 0.001
+        },
+        {
+          "iteration": 8,
+          "pos_rate": 0.105,
+          "changed": 0.0
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.594,
+        "0.3": 0.5335,
+        "1.0": 0.5095,
+        "3.0": 0.5055,
+        "10.0": 0.505
+      }
+    },
+    "combined/amazon_electronics/em+bal": {
+      "lambda_chosen": 0.1,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.501,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.5015,
+          "changed": 0.0395
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.5005,
+          "changed": 0.022
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.5025,
+          "changed": 0.009
+        },
+        {
+          "iteration": 4,
+          "pos_rate": 0.503,
+          "changed": 0.0055
+        },
+        {
+          "iteration": 5,
+          "pos_rate": 0.5015,
+          "changed": 0.0025
+        },
+        {
+          "iteration": 6,
+          "pos_rate": 0.5,
+          "changed": 0.0035
+        },
+        {
+          "iteration": 7,
+          "pos_rate": 0.501,
+          "changed": 0.001
+        },
+        {
+          "iteration": 8,
+          "pos_rate": 0.5005,
+          "changed": 0.0015
+        },
+        {
+          "iteration": 9,
+          "pos_rate": 0.5005,
+          "changed": 0.0
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.7195,
+        "0.3": 0.707,
+        "1.0": 0.706,
+        "3.0": 0.7275,
+        "10.0": 0.745
+      }
+    },
+    "combined/amazon_kitchen/em": {
+      "lambda_chosen": 0.1,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.334,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.262,
+          "changed": 0.075
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.235,
+          "changed": 0.028
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.219,
+          "changed": 0.016
+        },
+        {
+          "iteration": 4,
+          "pos_rate": 0.2075,
+          "changed": 0.0115
+        },
+        {
+          "iteration": 5,
+          "pos_rate": 0.2015,
+          "changed": 0.006
+        },
+        {
+          "iteration": 6,
+          "pos_rate": 0.1965,
+          "changed": 0.005
+        },
+        {
+          "iteration": 7,
+          "pos_rate": 0.193,
+          "changed": 0.0035
+        },
+        {
+          "iteration": 8,
+          "pos_rate": 0.1905,
+          "changed": 0.0025
+        },
+        {
+          "iteration": 9,
+          "pos_rate": 0.1895,
+          "changed": 0.001
+        },
+        {
+          "iteration": 10,
+          "pos_rate": 0.1895,
+          "changed": 0.0
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.6525,
+        "0.3": 0.5755,
+        "1.0": 0.5125,
+        "3.0": 0.5035,
+        "10.0": 0.504
+      }
+    },
+    "combined/amazon_kitchen/em+bal": {
+      "lambda_chosen": 0.1,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.495,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.4995,
+          "changed": 0.0415
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.507,
+          "changed": 0.0115
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.5055,
+          "changed": 0.0055
+        },
+        {
+          "iteration": 4,
+          "pos_rate": 0.507,
+          "changed": 0.0055
+        },
+        {
+          "iteration": 5,
+          "pos_rate": 0.508,
+          "changed": 0.002
+        },
+        {
+          "iteration": 6,
+          "pos_rate": 0.5075,
+          "changed": 0.0005
+        },
+        {
+          "iteration": 7,
+          "pos_rate": 0.5075,
+          "changed": 0.0
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.7325,
+        "0.3": 0.729,
+        "1.0": 0.715,
+        "3.0": 0.713,
+        "10.0": 0.73
+      }
+    },
+    "combined/yelp/em": {
+      "lambda_chosen": 0.1,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.35,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.279,
+          "changed": 0.071
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.245,
+          "changed": 0.034
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.2285,
+          "changed": 0.0165
+        },
+        {
+          "iteration": 4,
+          "pos_rate": 0.217,
+          "changed": 0.0115
+        },
+        {
+          "iteration": 5,
+          "pos_rate": 0.214,
+          "changed": 0.003
+        },
+        {
+          "iteration": 6,
+          "pos_rate": 0.2125,
+          "changed": 0.0015
+        },
+        {
+          "iteration": 7,
+          "pos_rate": 0.211,
+          "changed": 0.0015
+        },
+        {
+          "iteration": 8,
+          "pos_rate": 0.209,
+          "changed": 0.002
+        },
+        {
+          "iteration": 9,
+          "pos_rate": 0.209,
+          "changed": 0.0
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.688,
+        "0.3": 0.5735,
+        "1.0": 0.5175,
+        "3.0": 0.51,
+        "10.0": 0.511
+      }
+    },
+    "combined/yelp/em+bal": {
+      "lambda_chosen": 0.1,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.504,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.5015,
+          "changed": 0.0245
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.5045,
+          "changed": 0.009
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.5025,
+          "changed": 0.005
+        },
+        {
+          "iteration": 4,
+          "pos_rate": 0.5025,
+          "changed": 0.002
+        },
+        {
+          "iteration": 5,
+          "pos_rate": 0.5025,
+          "changed": 0.003
+        },
+        {
+          "iteration": 6,
+          "pos_rate": 0.5035,
+          "changed": 0.002
+        },
+        {
+          "iteration": 7,
+          "pos_rate": 0.5035,
+          "changed": 0.002
+        },
+        {
+          "iteration": 8,
+          "pos_rate": 0.5045,
+          "changed": 0.001
+        },
+        {
+          "iteration": 9,
+          "pos_rate": 0.5045,
+          "changed": 0.0
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.8045,
+        "0.3": 0.791,
+        "1.0": 0.7805,
+        "3.0": 0.7915,
+        "10.0": 0.8155
+      }
+    },
+    "combined/finphrase/em": {
+      "lambda_chosen": 0.1,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.6026490066225165,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.6009933774834437,
+          "changed": 0.05132450331125828
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.5927152317880795,
+          "changed": 0.02152317880794702
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.5786423841059603,
+          "changed": 0.015728476821192054
+        },
+        {
+          "iteration": 4,
+          "pos_rate": 0.5620860927152318,
+          "changed": 0.016556291390728478
+        },
+        {
+          "iteration": 5,
+          "pos_rate": 0.5521523178807947,
+          "changed": 0.009933774834437087
+        },
+        {
+          "iteration": 6,
+          "pos_rate": 0.5422185430463576,
+          "changed": 0.009933774834437087
+        },
+        {
+          "iteration": 7,
+          "pos_rate": 0.5372516556291391,
+          "changed": 0.004966887417218543
+        },
+        {
+          "iteration": 8,
+          "pos_rate": 0.5306291390728477,
+          "changed": 0.006622516556291391
+        },
+        {
+          "iteration": 9,
+          "pos_rate": 0.5240066225165563,
+          "changed": 0.006622516556291391
+        },
+        {
+          "iteration": 10,
+          "pos_rate": 0.5198675496688742,
+          "changed": 0.0041390728476821195
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.6241721854304636,
+        "0.3": 0.6200331125827815,
+        "1.0": 0.6076158940397351,
+        "3.0": 0.5985099337748344,
+        "10.0": 0.5695364238410596
+      }
+    },
+    "combined/finphrase/em+bal": {
+      "lambda_chosen": 10.0,
+      "history": [
+        {
+          "iteration": 0,
+          "pos_rate": 0.5140728476821192,
+          "changed": null
+        },
+        {
+          "iteration": 1,
+          "pos_rate": 0.4966887417218543,
+          "changed": 0.10182119205298014
+        },
+        {
+          "iteration": 2,
+          "pos_rate": 0.49834437086092714,
+          "changed": 0.046357615894039736
+        },
+        {
+          "iteration": 3,
+          "pos_rate": 0.5016556291390728,
+          "changed": 0.02152317880794702
+        },
+        {
+          "iteration": 4,
+          "pos_rate": 0.5008278145695364,
+          "changed": 0.015728476821192054
+        },
+        {
+          "iteration": 5,
+          "pos_rate": 0.49834437086092714,
+          "changed": 0.0024834437086092716
+        },
+        {
+          "iteration": 6,
+          "pos_rate": 0.49751655629139074,
+          "changed": 0.0041390728476821195
+        },
+        {
+          "iteration": 7,
+          "pos_rate": 0.4991721854304636,
+          "changed": 0.0033112582781456954
+        },
+        {
+          "iteration": 8,
+          "pos_rate": 0.4991721854304636,
+          "changed": 0.0033112582781456954
+        },
+        {
+          "iteration": 9,
+          "pos_rate": 0.4991721854304636,
+          "changed": 0.0016556291390728477
+        },
+        {
+          "iteration": 10,
+          "pos_rate": 0.4991721854304636,
+          "changed": 0.0016556291390728477
+        }
+      ],
+      "accuracy_by_lambda": {
+        "0.1": 0.6233443708609272,
+        "0.3": 0.6208609271523179,
+        "1.0": 0.6192052980132451,
+        "3.0": 0.6117549668874173,
+        "10.0": 0.6034768211920529
+      }
+    }
+  },
+  "new_words_em_bal_baseline": {
+    "amazon_books": {
+      "lambda": 0.1,
+      "n_new_words": 18,
+      "positive": [
+        "trotsky",
+        "reinhart",
+        "cookbooks",
+        "chee",
+        "gpu",
+        "leaphorn",
+        "ahmes",
+        "toland",
+        "blix",
+        "millennials"
+      ],
+      "negative": [
+        "narby",
+        "cofee",
+        "crichton",
+        "geology",
+        "shaara",
+        "hiaasen",
+        "swisher",
+        "schary",
+        "ahmes",
+        "toland"
+      ]
+    },
+    "amazon_dvd": {
+      "lambda": 0.1,
+      "n_new_words": 11,
+      "positive": [
+        "sla",
+        "jupitor",
+        "gehry",
+        "ratliff",
+        "brockovich",
+        "superbit",
+        "pilates",
+        "cardio",
+        "freestyle",
+        "ledwith"
+      ],
+      "negative": [
+        "clich\u00ef",
+        "ledwith",
+        "freestyle",
+        "cardio",
+        "pilates",
+        "superbit",
+        "brockovich",
+        "ratliff",
+        "jupitor",
+        "gehry"
+      ]
+    },
+    "amazon_electronics": {
+      "lambda": 0.1,
+      "n_new_words": 81,
+      "positive": [
+        "cartridge",
+        "epson",
+        "toner",
+        "ipaq",
+        "audiophile",
+        "printers",
+        "magellan",
+        "dvi",
+        "armband",
+        "garmin"
+      ],
+      "negative": [
+        "router",
+        "linksys",
+        "warranty",
+        "handset",
+        "bluetooth",
+        "transmitter",
+        "tomtom",
+        "netgear",
+        "koss",
+        "belkin"
+      ]
+    },
+    "amazon_kitchen": {
+      "lambda": 0.1,
+      "n_new_words": 54,
+      "positive": [
+        "fiestaware",
+        "corelle",
+        "creuset",
+        "enamel",
+        "dinnerware",
+        "peeler",
+        "ovens",
+        "comforter",
+        "bakeware",
+        "skillets"
+      ],
+      "negative": [
+        "carafe",
+        "warranty",
+        "kitchenaid",
+        "krups",
+        "coffeemaker",
+        "cuisinart",
+        "smoothie",
+        "delonghi",
+        "slicer",
+        "panasonic"
+      ]
+    },
+    "yelp": {
+      "lambda": 0.1,
+      "n_new_words": 59,
+      "positive": [
+        "cupcakes",
+        "truffle",
+        "sangria",
+        "dined",
+        "yogurtland",
+        "gluten",
+        "tempe",
+        "teriyaki",
+        "tacos",
+        "gelato"
+      ],
+      "negative": [
+        "buffets",
+        "brisket",
+        "groupon",
+        "brunch",
+        "refill",
+        "yelpers",
+        "steaks",
+        "pho",
+        "mango",
+        "veggies"
+      ]
+    },
+    "finphrase": {
+      "lambda": 0.1,
+      "n_new_words": 22,
+      "positive": [
+        "oyj",
+        "rautaruukki",
+        "plc",
+        "adp",
+        "ltd",
+        "ruukki",
+        "basware",
+        "finnair",
+        "metso",
+        "yit"
+      ],
+      "negative": [
+        "totaled",
+        "pretax",
+        "turnover",
+        "pct",
+        "omx",
+        "helsinki",
+        "estimates",
+        "scanfil",
+        "enso",
+        "stora"
+      ]
+    }
+  },
+  "mean_over_targets": {
+    "baseline": {
+      "source": 0.6900673289183223,
+      "balance": 0.7085209713024283,
+      "em": 0.6429812362030906,
+      "em+bal": 0.6995645695364239
+    },
+    "combined": {
+      "source": 0.7421230684326711,
+      "balance": 0.7506203090507726,
+      "em": 0.6928620309050771,
+      "em+bal": 0.7409961368653422
+    }
+  }
+}
