@@ -11,6 +11,6 @@ amazon_electronics,lexicon,261,0.5495,134,0.8433,0.8582
 amazon_electronics,other,1665,0.1083,442,0.5339,
 amazon_kitchen,lexicon,271,0.5666,137,0.8321,0.8759
 amazon_kitchen,other,1426,0.0909,387,0.5478,
-yelp,lexicon,307,0.6435,170,0.8588,0.8941
-yelp,other,1900,0.0916,601,0.5424,
+yelp,lexicon,310,0.6402,171,0.8538,0.8889
+yelp,other,1895,0.0887,605,0.5455,
 finphrase,other,302,0.3690,119,0.7311,

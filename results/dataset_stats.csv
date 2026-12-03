@@ -6,5 +6,5 @@ amazon_books,test (cross-domain),1000,1000,2000,1000,198.2,127.5,24391
 amazon_dvd,test (cross-domain),1000,1000,2000,1000,193.5,126.0,23867
 amazon_electronics,test (cross-domain),1000,1000,2000,1000,125.4,89.0,12140
 amazon_kitchen,test (cross-domain),1000,1000,2000,1000,104.6,78.0,10302
-yelp,test (cross-domain),19000,19000,2000,1000,162.6,115.0,15605
+yelp,test (cross-domain),19000,19000,2000,1000,157.1,111.0,14899
 finphrase,test (cross-domain),1363,604,1208,604,25.0,23.0,4577

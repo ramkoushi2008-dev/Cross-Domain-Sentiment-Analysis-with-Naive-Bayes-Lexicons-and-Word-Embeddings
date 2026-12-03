@@ -2,49 +2,49 @@
   "distances": {
     "imdb_test": {
       "js_divergence": 0.1654559837392082,
-      "js_sd": 0.0013416429617250222,
+      "js_sd": 0.0013416429617250137,
       "tokens_per_sample": 20000,
       "drop_baseline": 0.0,
       "drop_combined": 0.0
     },
     "amazon_books": {
       "js_divergence": 0.2142965514117095,
-      "js_sd": 0.001795343250183674,
+      "js_sd": 0.0017953432501836724,
       "tokens_per_sample": 20000,
       "drop_baseline": 0.04747999999999997,
       "drop_combined": 0.034580000000000055
     },
     "amazon_dvd": {
       "js_divergence": 0.17322050285073642,
-      "js_sd": 0.0016823204026737539,
+      "js_sd": 0.001682320402673756,
       "tokens_per_sample": 20000,
       "drop_baseline": 0.03398000000000001,
       "drop_combined": 0.022580000000000044
     },
     "amazon_electronics": {
-      "js_divergence": 0.26995080887775125,
-      "js_sd": 0.0018508804859034814,
+      "js_divergence": 0.2699508088777513,
+      "js_sd": 0.001850880485903489,
       "tokens_per_sample": 20000,
       "drop_baseline": 0.17447999999999997,
       "drop_combined": 0.12658000000000003
     },
     "amazon_kitchen": {
       "js_divergence": 0.27181699540560733,
-      "js_sd": 0.0023812818344875145,
+      "js_sd": 0.0023812818344875375,
       "tokens_per_sample": 20000,
       "drop_baseline": 0.14347999999999994,
       "drop_combined": 0.09708000000000006
     },
     "yelp": {
-      "js_divergence": 0.2733137242417719,
-      "js_sd": 0.0030731562939959206,
+      "js_divergence": 0.2560646934569323,
+      "js_sd": 0.0022204099426963745,
       "tokens_per_sample": 20000,
-      "drop_baseline": 0.13547999999999993,
-      "drop_combined": 0.08108000000000004
+      "drop_baseline": 0.09197999999999995,
+      "drop_combined": 0.031079999999999997
     },
     "finphrase": {
       "js_divergence": 0.49857801033506366,
-      "js_sd": 0.001315775360713863,
+      "js_sd": 0.0013157753607138617,
       "tokens_per_sample": 20000,
       "drop_baseline": 0.2190760264900662,
       "drop_combined": 0.21584158940397358
@@ -52,13 +52,13 @@
   },
   "spearman": {
     "baseline": {
-      "spearman_rho": 0.7714285714285715,
-      "p_value": 0.07239650145772594,
+      "spearman_rho": 0.942857142857143,
+      "p_value": 0.004804664723032055,
       "n_domains": 6
     },
     "combined": {
-      "spearman_rho": 0.7714285714285715,
-      "p_value": 0.07239650145772594,
+      "spearman_rho": 0.8857142857142858,
+      "p_value": 0.01884548104956266,
       "n_domains": 6
     }
   },

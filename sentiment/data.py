@@ -99,10 +99,23 @@ def load_blitzer(domain):
     return docs
 
 
+_UNICODE_ESCAPE = re.compile(r"\\u([0-9a-fA-F]{4})")
+
+
+def unescape_yelp(text):
+    """The Yelp polarity texts keep escape sequences as literal characters: about half
+    contain a backslash followed by "n" for a line break, many contain backslash-quote, and
+    some contain Unicode escapes such as \\u00e0 ("à"). Left as they are, "\\nthe" becomes
+    the token "nthe"."""
+    text = _UNICODE_ESCAPE.sub(lambda m: chr(int(m.group(1), 16)), text)
+    text = text.replace("\\n", " ").replace("\\r", " ").replace('\\"', '"')
+    return text.replace("\\\\", "\\")
+
+
 def load_yelp():
     """Yelp Review Polarity test split (Zhang et al., 2015); HF labels 0 = neg, 1 = pos."""
     df = pd.read_csv(os.path.join(RAW, "yelp", "test.csv"))
-    return list(zip(df["text"].astype(str), df["label"].astype(int)))
+    return [(unescape_yelp(t), int(l)) for t, l in zip(df["text"].astype(str), df["label"])]
 
 
 def load_drugs():

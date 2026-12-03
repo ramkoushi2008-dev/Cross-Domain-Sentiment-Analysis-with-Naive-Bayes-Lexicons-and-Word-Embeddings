@@ -19,5 +19,5 @@ Thumbs.db
 .idea/
 
 # Error-analysis sheets contain review text: kept local, never committed
-annotation/*.xlsx
+annotation/**/*.xlsx
 ~$*.xlsx
