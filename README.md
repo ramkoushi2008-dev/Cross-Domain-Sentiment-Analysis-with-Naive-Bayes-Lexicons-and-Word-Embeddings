@@ -103,7 +103,7 @@ must be placed in `data/raw/mpqa/` by hand after the request form.
 - [ ] Week 5 – error analysis, agreement check, report
   - [x] Error sample (210 errors: 30 per test set, 10 from each of three models), labelling
         sheet, guide and analysis scripts
-  - [x] Labelling pass 1: 139 of 210 errors labelled (`results/error_analysis/`)
+  - [x] Labelling pass 1: all 210 errors labelled (`results/error_analysis/`)
   - [ ] Re-labelling 10% after at least a week, Cohen's kappa (did not fit before the deadline)
   - [x] Final report in ACL format (`report/acl/`, compiled on Overleaf from `report/acl_overleaf.zip`)
 

@@ -345,8 +345,11 @@ Test set & $n$ & """ + " & ".join(short[c] for c in causes) + r""" \\
     missing = [NAME[s] for s in SETS if s not in by]
     rng = lambda c: (f"{min(100 * float(by[s][c]) for s in reviews):.0f}--"
                      f"{max(100 * float(by[s][c]) for s in reviews):.0f}\\%")
-    text = (f"{n} of the {len(manifest)} sampled errors were labelled ({cover}"
-            + (f"; {', '.join(missing)} not labelled" if missing else "") + "; Table~\\ref{tab:errors}). ")
+    if n == len(manifest):
+        text = f"All {n} sampled errors were labelled, 30 per test set (Table~\\ref{{tab:errors}}). "
+    else:
+        text = (f"{n} of the {len(manifest)} sampled errors were labelled ({cover}"
+                + (f"; {', '.join(missing)} not labelled" if missing else "") + "; Table~\\ref{tab:errors}). ")
     text += (f"In the review domains, apart from texts with no single clear cause (other, {rng('other')} per "
              f"domain), the labelled errors are mostly contrast ({rng('contrast')}) and sarcasm ({rng('sarcasm')}); "
              f"negation accounts for {rng('negation')}. In financial news every labelled error is domain vocabulary, "
@@ -355,7 +358,7 @@ Test set & $n$ & """ + " & ".join(short[c] for c in causes) + r""" \\
              "words. ")
     if f["ctx_zero"]:
         text += ("No error was labelled context-dependent polarity: in whole texts, the words whose polarity shifts "
-                 "between domains were rarely judged the deciding factor. ")
+                 "between domains were not judged the deciding factor. ")
     text += (f"Among errors sampled from each model, negation falls from {f['neg_base']:.0f}\\% of the baseline's "
              f"errors to {f['neg_comb']:.0f}\\% of the combined model's, which reflects the negation features. Among "
              f"the errors sampled from the baseline, the combined model fixes {f['fix']['negation']} and "
@@ -381,14 +384,18 @@ def error_placeholders():
                 "ERR_LIMIT": ("The manual error analysis could not be labelled before the submission deadline, and "
                               "its re-labelling agreement check needs a gap of a week.")}
     f = error_facts()
-    return {"ERR_ABSTRACT": (f" A manual analysis of {f['total']} errors finds contrast and sarcasm behind most "
-                             "review errors and domain vocabulary behind every financial-news error."),
+    complete = f["total"] == len(manifest)
+    limit = ("The manual error analysis has a single annotator, and its re-labelling agreement check needs a gap "
+             "of a week, which did not fit before the submission deadline." if complete else
+             f"The manual error analysis covers {f['total']} of the {len(manifest)} sampled errors, with uneven "
+             "coverage across domains, and has a single annotator; its re-labelling agreement check needs a gap of "
+             "a week, which did not fit before the submission deadline.")
+    return {"ERR_ABSTRACT": (f" A manual analysis of {f['total']} errors finds contrast to be the most common cause "
+                             "of review errors and domain vocabulary behind every financial-news error."),
             "ERR_DISCUSSION": (" The error analysis adds that the remaining review errors are mostly contrast and "
                                "sarcasm, which no bag-of-words feature captures, while financial news fails on "
                                "vocabulary."),
-            "ERR_LIMIT": (f"The manual error analysis covers {f['total']} of the {len(manifest)} sampled errors, with "
-                          "uneven coverage across domains, and has a single annotator; its re-labelling agreement "
-                          "check needs a gap of a week, which did not fit before the submission deadline.")}
+            "ERR_LIMIT": limit}
 
 
 def error_facts():
