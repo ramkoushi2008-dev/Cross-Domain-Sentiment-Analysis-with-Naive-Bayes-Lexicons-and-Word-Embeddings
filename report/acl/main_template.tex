@@ -23,7 +23,7 @@
 \maketitle
 
 \begin{abstract}
-A multinomial Naive Bayes classifier is trained on IMDB movie reviews and tested on IMDB and six other domains: four Amazon product categories, Yelp restaurant reviews and financial news. Features are added only as extra tokens, so each comparison isolates one design: polarity-lexicon markers, a lexicon expanded with GloVe embeddings, and three negation methods. The combined model raises IMDB test accuracy from <<BASE_TEST>> to <<COMB_TEST>> and the mean over the target domains from <<BASE_MEAN>> to <<COMB_MEAN>>, and is significantly better than the baseline on every test set. Lexicon features transfer better than they help in-domain, the embedding expansion adds topical rather than evaluative words, and negation works best with a scope of <<BEST_K>> words. The accuracy drop grows with the Jensen--Shannon distance of a domain from IMDB (Spearman $\rho$ = <<RHO>>, $p$ = <<RHO_P>>, six domains), and outside movies the classifier mostly misses positive texts. As an extension, re-centring the decision threshold on unlabelled target text improves transfer, while semi-supervised EM does not.
+A multinomial Naive Bayes classifier is trained on IMDB movie reviews and tested on IMDB and six other domains: four Amazon product categories, Yelp restaurant reviews and financial news. Features are added only as extra tokens, so each comparison isolates one design: polarity-lexicon markers, a lexicon expanded with GloVe embeddings, and three negation methods. The combined model raises IMDB test accuracy from <<BASE_TEST>> to <<COMB_TEST>> and the mean over the target domains from <<BASE_MEAN>> to <<COMB_MEAN>>, and is significantly better than the baseline on every test set. Lexicon features transfer better than they help in-domain, the embedding expansion adds topical rather than evaluative words, and negation works best with a scope of <<BEST_K>> words. The accuracy drop grows with the Jensen--Shannon distance of a domain from IMDB (Spearman $\rho$ = <<RHO>>, $p$ = <<RHO_P>>, six domains), and outside movies the classifier mostly misses positive texts. As an extension, re-centring the decision threshold on unlabelled target text improves transfer, while semi-supervised EM does not.<<ERR_ABSTRACT>>
 \end{abstract}
 
 \section{Introduction}
@@ -150,7 +150,7 @@ Plain EM collapses (Table~\ref{tab:adapt}, Figure~\ref{fig:adapt}): starting fro
 
 \textbf{RQ2.} All designs lose accuracy outside movies, and the loss grows with distance ($\rho$ = <<RHO>>). Lexicon-based designs transfer best: a general lexicon is independent of movie vocabulary, and its labels fit product and restaurant reviews even better than movie reviews. Most of the transfer failure is missed positive texts; part of it is a shifted decision threshold, which the extension corrects without labels.
 
-\textbf{RQ3.} Word polarity becomes less stable with distance; some words flip sign with the domain (\textit{thin}, \textit{fast}, \textit{convenient}) and some lexicon words are contradicted by how they are used (\textit{complaint}, \textit{better}). Across the project, both GloVe and EM pick up what texts are about rather than how the writer feels.
+\textbf{RQ3.} Word polarity becomes less stable with distance; some words flip sign with the domain (\textit{thin}, \textit{fast}, \textit{convenient}) and some lexicon words are contradicted by how they are used (\textit{complaint}, \textit{better}). Across the project, both GloVe and EM pick up what texts are about rather than how the writer feels.<<ERR_DISCUSSION>>
 
 \section{Conclusion}
 
@@ -158,7 +158,7 @@ A simple, interpretable classifier makes it possible to isolate each feature des
 
 \section*{Limitations}
 
-Only six of the seven planned target domains were available (the drug review dataset was withdrawn), so the distance--drop correlation, though significant, rests on six points. The MPQA lexicon could not be obtained, so the lexicon comparison uses one lexicon. Target samples of 2,000 texts limit word-level polarity estimates; the same-size control quantifies this but cannot remove it. Domains differ in text length (25 to 270 tokens), which affects both accuracy and the distance measure. The manual error analysis has a single annotator, and its re-labelling agreement check needs a gap of a week, which did not fit before the submission deadline. The extension uses the target test texts, without labels, as its unlabelled data, and its balance step assumes the target class balance matches the source's.
+Only six of the seven planned target domains were available (the drug review dataset was withdrawn), so the distance--drop correlation, though significant, rests on six points. The MPQA lexicon could not be obtained, so the lexicon comparison uses one lexicon. Target samples of 2,000 texts limit word-level polarity estimates; the same-size control quantifies this but cannot remove it. Domains differ in text length (25 to 270 tokens), which affects both accuracy and the distance measure. <<ERR_LIMIT>> The extension uses the target test texts, without labels, as its unlabelled data, and its balance step assumes the target class balance matches the source's.
 
 \section*{Ethics Statement}
 

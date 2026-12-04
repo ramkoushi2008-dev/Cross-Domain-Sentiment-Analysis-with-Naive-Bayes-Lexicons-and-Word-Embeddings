@@ -1,0 +1,7 @@
+test_set,n,negation,contrast,sarcasm,context_dependent_polarity,domain_vocabulary,other
+imdb_test,24,0.125,0.292,0.292,0.000,0.000,0.292
+amazon_books,30,0.133,0.333,0.167,0.000,0.000,0.367
+amazon_dvd,30,0.033,0.300,0.300,0.000,0.000,0.367
+amazon_electronics,11,0.000,0.182,0.636,0.000,0.000,0.182
+amazon_kitchen,15,0.267,0.267,0.200,0.000,0.000,0.267
+finphrase,29,0.000,0.000,0.000,0.000,1.000,0.000

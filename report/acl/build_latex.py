@@ -338,15 +338,73 @@ Test set & $n$ & """ + " & ".join(short[c] for c in causes) + r""" \\
 \caption{Share (\%) of each error cause per test set among the labelled errors.}
 \label{tab:errors}
 \end{table}""")
-    text = (f"{n} of the {len(manifest)} sampled errors were labelled (Table~\\ref{{tab:errors}}). ")
+    f = error_facts()
+    by = {r["test_set"]: r for r in cbd}
+    reviews = [s for s in by if s != "finphrase"]
+    cover = ", ".join(f"{NAME[s] if s != 'imdb_test' else 'IMDB'} {by[s]['n']}" for s in SETS if s in by)
+    missing = [NAME[s] for s in SETS if s not in by]
+    rng = lambda c: (f"{min(100 * float(by[s][c]) for s in reviews):.0f}--"
+                     f"{max(100 * float(by[s][c]) for s in reviews):.0f}\\%")
+    text = (f"{n} of the {len(manifest)} sampled errors were labelled ({cover}"
+            + (f"; {', '.join(missing)} not labelled" if missing else "") + "; Table~\\ref{tab:errors}). ")
+    text += (f"In the review domains, apart from texts with no single clear cause (other, {rng('other')} per "
+             f"domain), the labelled errors are mostly contrast ({rng('contrast')}) and sarcasm ({rng('sarcasm')}); "
+             f"negation accounts for {rng('negation')}. In financial news every labelled error is domain vocabulary, "
+             "consistent with the low lexicon coverage there and the polarity results in "
+             "Section~\\ref{sec:polarity}: financial sentiment is often carried by factual words rather than opinion "
+             "words. ")
+    if f["ctx_zero"]:
+        text += ("No error was labelled context-dependent polarity: in whole texts, the words whose polarity shifts "
+                 "between domains were rarely judged the deciding factor. ")
+    text += (f"Among errors sampled from each model, negation falls from {f['neg_base']:.0f}\\% of the baseline's "
+             f"errors to {f['neg_comb']:.0f}\\% of the combined model's, which reflects the negation features. Among "
+             f"the errors sampled from the baseline, the combined model fixes {f['fix']['negation']} and "
+             f"{f['fix']['domain_vocabulary']}, but "
+             + (f"none of the {f['n']['contrast']} contrast errors" if f["contrast_fixed"] == 0
+                else f"only {f['contrast_fixed']} of the {f['n']['contrast']} contrast errors")
+             + ": weighing two sides of a review is beyond a bag of words. These shares rest on small numbers per "
+             "domain and one annotator, so they are indicative. ")
     if agreement:
         text += (f"Re-labelling {agreement['n_items']} items gave observed agreement "
-                 f"{agreement['observed_agreement']:.2f} and Cohen's $\\kappa$ = {agreement['cohen_kappa']:.2f}. ")
+                 f"{agreement['observed_agreement']:.2f} and Cohen's $\\kappa$ = {agreement['cohen_kappa']:.2f}.")
     else:
         text += ("The re-labelling agreement check needs a gap of a week between the passes and could not be done "
-                 "before the deadline (see Limitations). ")
-    text += "\\textbf{[Write your interpretation of the error causes here.]}"
+                 "before the deadline (see Limitations).")
     return "\\input{generated/tab_errors}\n" + text
+
+
+def error_placeholders():
+    """Sentences for the abstract, discussion and limitations that depend on the labels."""
+    if not labelled:
+        return {"ERR_ABSTRACT": "",
+                "ERR_DISCUSSION": "",
+                "ERR_LIMIT": ("The manual error analysis could not be labelled before the submission deadline, and "
+                              "its re-labelling agreement check needs a gap of a week.")}
+    f = error_facts()
+    return {"ERR_ABSTRACT": (f" A manual analysis of {f['total']} errors finds contrast and sarcasm behind most "
+                             "review errors and domain vocabulary behind every financial-news error."),
+            "ERR_DISCUSSION": (" The error analysis adds that the remaining review errors are mostly contrast and "
+                               "sarcasm, which no bag-of-words feature captures, while financial news fails on "
+                               "vocabulary."),
+            "ERR_LIMIT": (f"The manual error analysis covers {f['total']} of the {len(manifest)} sampled errors, with "
+                          "uneven coverage across domains, and has a single annotator; its re-labelling agreement "
+                          "check needs a gap of a week, which did not fit before the submission deadline.")}
+
+
+def error_facts():
+    """Numbers from the labelled error analysis used across the report."""
+    by_model = {r["model"]: r for r in csv.DictReader(open(os.path.join(EA, "causes_by_model.csv")))}
+    fixed = {r["cause"]: r for r in csv.DictReader(open(os.path.join(EA, "fixed_by_combined.csv")))}
+    cbd = list(csv.DictReader(open(os.path.join(EA, "causes_by_domain.csv"))))
+    fx = lambda c: (f"{fixed[c]['fixed_by_combined']} of {fixed[c]['baseline_errors']} "
+                    f"{c.replace('domain_vocabulary', 'domain-vocabulary')} errors") if c in fixed else f"no {c} errors"
+    return {"neg_base": 100 * float(by_model["baseline"]["negation"]),
+            "neg_comb": 100 * float(by_model["combined"]["negation"]),
+            "fix": {c: fx(c) for c in ["negation", "domain_vocabulary"]},
+            "n": {c: (fixed[c]["baseline_errors"] if c in fixed else "0") for c in ["contrast"]},
+            "contrast_fixed": int(fixed["contrast"]["fixed_by_combined"]) if "contrast" in fixed else 0,
+            "ctx_zero": all(float(r["context_dependent_polarity"]) == 0 for r in cbd),
+            "total": sum(int(r["n"]) for r in cbd)}
 
 
 # ----------------------------------------------------------------- main
@@ -415,6 +473,7 @@ def build():
         "AD_EL_GAIN": f"{float(el_b['change_vs_source_points']):.1f}", "AD_EL_P": pv(float(el_b["p_vs_source"])),
         "N_ERRORS": str(len(manifest)),
         "ERROR_ANALYSIS": error_section(),
+        **error_placeholders(),
     }
     for k, v in vals.items():
         tpl = tpl.replace("<<" + k + ">>", str(v))

@@ -1,0 +1,4 @@
+model,n_errors,negation,contrast,sarcasm,context_dependent_polarity,domain_vocabulary,other
+baseline,47,0.128,0.149,0.213,0.000,0.213,0.298
+best_single,46,0.087,0.304,0.174,0.000,0.196,0.239
+combined,46,0.043,0.239,0.283,0.000,0.217,0.217

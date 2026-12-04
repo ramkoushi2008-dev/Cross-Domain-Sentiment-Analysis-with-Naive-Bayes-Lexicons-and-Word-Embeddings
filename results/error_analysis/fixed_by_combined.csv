@@ -1,0 +1,6 @@
+cause,baseline_errors,fixed_by_combined,share_fixed
+negation,6,2,0.333
+contrast,7,0,0.000
+sarcasm,10,2,0.200
+domain_vocabulary,10,3,0.300
+other,14,1,0.071
