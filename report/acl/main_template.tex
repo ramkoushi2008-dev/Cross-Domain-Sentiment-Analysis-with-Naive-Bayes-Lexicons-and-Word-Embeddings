@@ -1,0 +1,169 @@
+% Generated from main_template.tex by build_latex.py -- edit the template, then rebuild.
+\documentclass[11pt]{article}
+
+% "preprint": non-anonymous, with page numbers
+\usepackage[preprint]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+
+\title{Cross-Domain Sentiment Analysis with Naive Bayes,\\Polarity Lexicons and Word Embeddings}
+
+\author{Ramkowshik \\
+  Roll no.\ 2025114011 \\
+  CL2 Course Project (P21)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A multinomial Naive Bayes classifier is trained on IMDB movie reviews and tested on IMDB and six other domains: four Amazon product categories, Yelp restaurant reviews and financial news. Features are added only as extra tokens, so each comparison isolates one design: polarity-lexicon markers, a lexicon expanded with GloVe embeddings, and three negation methods. The combined model raises IMDB test accuracy from <<BASE_TEST>> to <<COMB_TEST>> and the mean over the target domains from <<BASE_MEAN>> to <<COMB_MEAN>>, and is significantly better than the baseline on every test set. Lexicon features transfer better than they help in-domain, the embedding expansion adds topical rather than evaluative words, and negation works best with a scope of <<BEST_K>> words. The accuracy drop grows with the Jensen--Shannon distance of a domain from IMDB (Spearman $\rho$ = <<RHO>>, $p$ = <<RHO_P>>, six domains), and outside movies the classifier mostly misses positive texts. As an extension, re-centring the decision threshold on unlabelled target text improves transfer, while semi-supervised EM does not.
+\end{abstract}
+
+\section{Introduction}
+
+A bag-of-words sentiment classifier treats every word on its own, and the words it learns depend on the domain it was trained on. A review calling a film ``not good'' still contains \textit{good}, and \textit{unpredictable} praises a plot but criticises a car's steering. This project trains one Naive Bayes classifier on movie reviews and asks three questions:
+
+\begin{itemize}
+\item[\textbf{RQ1}] Which feature designs improve Naive Bayes over a plain bag-of-words baseline---polarity lexicon features, a lexicon expanded with word embeddings, or negation handling---and which negation method works best?
+\item[\textbf{RQ2}] How well does each design transfer from movie reviews to other domains, and does the accuracy drop grow with the distance between domains?
+\item[\textbf{RQ3}] How do word polarities compare across the lexicons, the embeddings and each domain's own data, and which phenomena explain the remaining errors?
+\end{itemize}
+
+The scope is binary (positive/negative) classification of English text with one classifier, trained on movie reviews only. Neutral texts, other languages, aspect-level sentiment and neural classifiers are out of scope. Code, results and all scripts are in the project's GitHub repository.
+
+\section{Related Work}
+
+\citet{pang2002} showed that Naive Bayes on bag-of-words features works well on movie reviews, and \citet{wang2012} confirmed it as a strong baseline; \citet{pang2008} survey the field. Lexicon-based methods \citep{turney2002,hu2004,taboada2011} give each word a prior polarity, but \citet{wilson2005} showed that context, especially negation, often changes it. Negation handling ranges from scope marking \citep{das2001} to learned scope detection \citep{councill2010}, surveyed by \citet{wiegand2010}. Classifiers trained on one domain lose accuracy on others \citep{blitzer2007,pan2010}, partly because words change polarity between domains \citep{wang2021}. Embeddings can induce domain-specific lexicons \citep{hamilton2016}, but standard embeddings place antonyms close together, which motivated sentiment-aware vectors \citep{maas2011}. Unlabelled target text can adapt a classifier through semi-supervised EM \citep{nigam2000}, and class-mass normalisation keeps such self-training from drifting to one class \citep{zhu2003}.
+
+\section{Data}
+
+\input{generated/tab_data}
+
+Table~\ref{tab:data} lists the data. From the 25,000 IMDB training reviews a stratified validation set of 5,000 is held out (seed 42); every tuning choice is made on it, and the test sets are used only for final evaluation. Each target domain is a balanced sample of up to 1,000 texts per class. Three things changed from the proposal: the Stanford server was unreachable, so IMDB comes from the Hugging Face mirror \texttt{stanfordnlp/imdb} (the same 50,000 labelled reviews); UCI withdrew the drug review dataset \citep{grasser2018} from public download, and since its terms forbid redistribution no unofficial copy was used, leaving six target domains; and the MPQA lexicon \citep{wilson2005} could not be obtained, so all lexicon features use the Hu and Liu lexicon \citep{hu2004}. Raw data is never redistributed.
+
+\section{Methods}
+
+\subsection{Preprocessing}
+HTML tags are removed, text is lower-cased and tokenized with a regular expression. Stopwords are kept, because standard lists remove \textit{not}, \textit{never} and \textit{but}. The clitic \textit{n't} is split off its verb, clause punctuation is kept because it bounds negation scope, and emoticons are kept as text. The Yelp texts store escape sequences as literal characters (a backslash and \textit{n} for a line break in 48\% of reviews); they are decoded before tokenizing, which raised Yelp accuracy noticeably.
+
+\subsection{Classifier}
+Multinomial Naive Bayes with add-one smoothing, from my Assignment~3. A document $d$ is assigned
+\[ \hat{c} = \arg\max_c \Big[\log P(c) + \sum_{w \in d} n(w,d)\,\log P(w \mid c)\Big], \]
+with $P(c) = N_c/N$ and $P(w \mid c) = (\mathrm{count}(w,c)+1)/(\sum_{w'}\mathrm{count}(w',c)+|V|)$; unseen words are skipped. Rebuilding the Assignment~3 setting on the polarity data of \citet{pang2004} gives accuracy <<HW_ACC>> with a vocabulary of <<HW_V>>, an exact match with the homework.
+
+\subsection{Feature designs}
+Every design appends marker tokens or rewrites tokens before counting, so the classifier never changes.
+
+\paragraph{Lexicon markers.} Each Hu and Liu word in a review adds a \texttt{LEX\_POS} or \texttt{LEX\_NEG} token (6,783 unambiguous entries; 7.3\% of IMDB tokens).
+
+\paragraph{Embedding-expanded lexicon.} For the 9,023 IMDB training words seen at least 20 times, missing from the lexicon and present in GloVe 6B-100d \citep{pennington2014}, the score is the mean cosine similarity to the word's 10 nearest positive lexicon words minus that to its 10 nearest negative ones; words whose score exceeds a margin are added with its sign. The margin was tuned on validation; the best was <<EXP_MARGIN>> (<<EXP_ADDED>> words). Hiding 10\% of the lexicon and relabelling it from the rest gives accuracy <<HELD0>> at margin 0 and <<HELD06>> at 0.06.
+
+\paragraph{Negation.} Cues are \textit{not, never, n't, no, cannot}; a scope runs from a cue to the next clause punctuation. Three methods are compared: (1) prefix \texttt{NOT\_} to every word in the scope \citep{das2001,pang2002}; (2) prefix only the next $k$ words, $k$ tuned on validation; (3) on top of the lexicon model, flip lexicon markers inside the scope (``not good'' $\rightarrow$ \texttt{LEX\_NEG}).
+
+\paragraph{Combined.} Expanded-lexicon markers, flipped inside <<BEST_K>>-word negation scopes and looked up on the original tokens, plus \texttt{NOT\_} marking of the next <<BEST_K>> words.
+
+\subsection{Evaluation and statistics}
+For every model and test set: accuracy, per-class precision and recall, confusion matrices and 95\% percentile bootstrap intervals (1,000 resamples). Pairs of models are compared with exact McNemar tests \citep{mcnemar1947}, Holm-corrected over the 15 pairs per test set. Domain distance is the Jensen--Shannon divergence \citep{lin1991} between a domain's unigram distribution and IMDB's, estimated on equal 20,000-token samples (10 repeats), since a smaller sample alone looks more distant; its relation to the accuracy drop is measured with Spearman's $\rho$.
+
+\subsection{Word polarity and error analysis}
+A word's polarity in a domain is its smoothed log ratio $\log P(w \mid +) - \log P(w \mid -)$ on that domain's labelled texts (words seen at least 10 times; $|\cdot| \geq 0.7$ counts as strong). Because target samples are ten times smaller than IMDB training, a same-size IMDB control (2,000 test reviews) shows how much disagreement sampling noise alone produces. For the error analysis, <<N_ERRORS>> errors are sampled (30 per test set) and labelled with one cause: negation, contrast, sarcasm, context-dependent polarity, domain vocabulary or other; agreement between two labelling passes is measured with Cohen's $\kappa$ \citep{cohen1960}.
+
+\subsection{Extension: unsupervised domain adaptation}
+The IMDB model is adapted to each target domain using its texts without labels (labels only score the result). \textbf{Balance} is class-mass normalisation \citep{zhu2003}: all target log-odds are shifted by one constant so that the expected share of positive predictions equals the source prior (0.5), assuming the target's class balance matches the source's. \textbf{EM} is semi-supervised Naive Bayes \citep{nigam2000}: the target posteriors $P(c \mid d)$, weighted by $\lambda$, serve as fractional counts to re-estimate the model. \textbf{EM + balance} applies the shift in every E-step. $\lambda \in \{0.1, 0.3, 1, 3, 10\}$ is chosen leave-one-domain-out, so no test label picks it.
+
+\section{Results}
+
+\subsection{RQ1: feature designs on IMDB}
+
+\input{generated/tab_imdb}
+
+Every design helps a little in-domain and the gains add up: the combined model gains <<GAIN_IMDB>> points (Table~\ref{tab:imdb}). For negation, validation accuracy falls steadily as the scope grows ($k$=1: <<K1>>, $k$=2: <<K2>>, $k$=10: <<K10>>, to punctuation: <<KPUNCT>>): the classic scope-to-punctuation method gives no gain, plausibly because long scopes rename words the negation does not target and split their counts. Flipping lexicon markers is not significantly better than the plain lexicon on IMDB ($p$ = <<P_FLIP_IMDB>>). The most predictive \texttt{NOT\_} features show that negation is not a simple reversal: \textit{NOT\_waste} and \textit{NOT\_worst} remain negative (``don't waste your time''), while \textit{NOT\_disappoint} and \textit{NOT\_miss} are positive.
+
+The embedding expansion adds nothing: the expanded lexicon never differs significantly from Hu and Liu on any test set, and its most confident additions are topical rather than evaluative---\textit{oscar}, \textit{academy}, \textit{tribute} (positive) and \textit{murders}, \textit{bombing}, \textit{theft} (negative). GloVe captures what a word is about, the weakness noted by \citet{maas2011}.
+
+\subsection{RQ2: transfer to other domains}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/accuracy_by_domain.png}
+\caption{Accuracy of four models trained on IMDB only, on each test set.}
+\label{fig:accuracy}
+\end{figure*}
+
+\input{generated/tab_cross}
+
+Accuracy drops outside movies (Figure~\ref{fig:accuracy}, Table~\ref{tab:cross}), from <<DROP_DVD>> points (DVD) to <<DROP_FIN>> (financial news) for the baseline. Lexicon features transfer better than they help in-domain: Hu and Liu adds <<HL_IMDB>> points on IMDB but <<HL_EL>>--<<HL_YELP>> on electronics, kitchen and Yelp, while its gain on books is not significant ($p$ = <<P_HL_BOOKS>>). Outside movies the baseline mostly misses positive texts: positive recall is <<RP_EL>> (electronics), <<RP_KI>> (kitchen) and <<RP_YE>> (Yelp), against negative recall of <<RN_MIN>>--<<RN_MAX>>; the combined model raises it to <<RPC_EL>> / <<RPC_KI>> / <<RPC_YE>>. The combined model is significantly better than the baseline on every test set and narrows the mean drop from IMDB from <<MEANDROP_B>> to <<MEANDROP_C>> points. Negation alone does not change financial news ($p$ = <<P_NEG_FIN>>), where only 1\% of sentences contain a negation.
+
+\input{generated/tab_distance}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/distance_vs_drop.png}
+\caption{Domain distance vs accuracy drop.}
+\label{fig:distance}
+\end{figure}
+
+The drop grows with distance (Table~\ref{tab:distance}, Figure~\ref{fig:distance}): Spearman $\rho$ = <<RHO>> ($p$ = <<RHO_P>>) for the baseline and <<RHO_C>> ($p$ = <<RHO_C_P>>) for the combined model. The correlation is significant but rests on six points. The features recover part of the drop where the sentiment vocabulary is shared---<<REC_EL>> points on electronics, <<REC_KI>> on kitchen and <<REC_YE>> on Yelp---but only <<REC_FIN>> on financial news, where sentiment is expressed in different words.
+
+\subsection{RQ3: word polarity across domains}
+\label{sec:polarity}
+
+\input{generated/tab_polarity}
+
+Polarity stability follows domain distance (Table~\ref{tab:polarity}): DVD and books flip about as often as the same-domain control, kitchen at about <<FLIP_KI>> times and financial news at about <<FLIP_FIN>> times the noise rate. Lexicon labels fit product and restaurant reviews better than movie reviews, even at equal sample size: in movie reviews many negative lexicon words describe the plot (\textit{tragic}, \textit{crime} and \textit{dark} are neutral or positive there), which explains why lexicon features transfer so well. For lexicon words the leave-one-out GloVe polarity nearly matches the hand-built labels, but for all other words it agrees with the data only <<EMB_OTHER_LO>>--<<EMB_OTHER_HI>>\% of the time, close to chance---the reason the expanded lexicon adds nothing. Financial news is the exception (<<EMB_FIN>>\%).
+
+\input{generated/tab_context}
+
+Some words change sign with the domain (Table~\ref{tab:context}): \textit{thin} (a thin plot vs a thin laptop), \textit{fast} and \textit{loud}, while \textit{predictable} stays negative. Of the <<N_FLIPS>> words that are strongly polar in IMDB and strongly polar the other way in some domain, <<N_FLIPS_CTRL>> also flip in the IMDB control, so roughly that share is noise. Clear cases are \textit{convenient} (<<CONV_IMDB>> in movies, ``conveniently'' contrived plots; <<CONV_KI>> in kitchen), \textit{charged} (<<CHARGED_YE>> in Yelp, overcharged), \textit{manager} (<<MANAGER_YE>> in Yelp) and \textit{fixed} (<<FIXED_EL>> in electronics). Of <<LEX4>> lexicon words present in at least four domains, <<LEX_CONTRA>> have the opposite sign somewhere; some are contradicted almost everywhere because of how they are used: \textit{complaint} (<<COMPLAINT_N>> of <<COMPLAINT_D>> domains; ``my only complaint is\ldots''), \textit{better} (<<BETTER_N>> of <<BETTER_D>>; ``could have been better'') and \textit{regret} (<<REGRET_N>> of <<REGRET_D>>; ``you won't regret it'').
+
+\input{generated/tab_length}
+
+In movie reviews length hardly matters, but longer product and restaurant reviews are classified worse (Table~\ref{tab:length}). Short texts are the easiest in every other domain, so length does not explain the financial-news failure: the problem there is vocabulary.
+
+\subsection{Extension: unsupervised adaptation}
+
+\input{generated/tab_adapt}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/adaptation.png}
+\caption{The combined model before and after unsupervised adaptation.}
+\label{fig:adapt}
+\end{figure}
+
+Plain EM collapses (Table~\ref{tab:adapt}, Figure~\ref{fig:adapt}): starting from a model biased toward negative, it trusts its own guesses and drifts until almost every text is predicted negative (mean <<AD_EM>>). Re-centring the threshold helps most (mean <<AD_SRC>> $\rightarrow$ <<AD_BAL>>); on electronics positive recall rises from <<AD_EL_RP0>> to <<AD_EL_RP1>> (+<<AD_EL_GAIN>> points, $p$ = <<AD_EL_P>>). Much of the cross-domain error is thus a miscalibrated decision threshold rather than missing knowledge. EM with balance adds nothing beyond balance (mean <<AD_EMBAL>>): the target words it learns from 2,000 unlabelled texts are mostly brand and product names (\textit{router}, \textit{netgear}, \textit{warranty} negative; \textit{cupcakes}, \textit{gelato} positive), topic associations rather than sentiment, the same weakness as the GloVe expansion.
+
+\subsection{Error analysis}
+
+<<ERROR_ANALYSIS>>
+
+\section{Discussion}
+
+\textbf{RQ1.} Lexicon markers and short-scope negation each improve Naive Bayes, and together they add <<GAIN_IMDB>> points on IMDB. The best negation method marks only the next <<BEST_K>> words. Embedding expansion gives nothing, because similarity in GloVe space reflects topic more than evaluation.
+
+\textbf{RQ2.} All designs lose accuracy outside movies, and the loss grows with distance ($\rho$ = <<RHO>>). Lexicon-based designs transfer best: a general lexicon is independent of movie vocabulary, and its labels fit product and restaurant reviews even better than movie reviews. Most of the transfer failure is missed positive texts; part of it is a shifted decision threshold, which the extension corrects without labels.
+
+\textbf{RQ3.} Word polarity becomes less stable with distance; some words flip sign with the domain (\textit{thin}, \textit{fast}, \textit{convenient}) and some lexicon words are contradicted by how they are used (\textit{complaint}, \textit{better}). Across the project, both GloVe and EM pick up what texts are about rather than how the writer feels.
+
+\section{Conclusion}
+
+A simple, interpretable classifier makes it possible to isolate each feature design and to look inside its failures. General-purpose lexicon features and short negation scopes give small in-domain gains but larger, significant gains across domains, while embedding-based lexicon expansion and semi-supervised EM do not help. The remaining cross-domain gap shows up as missed positive texts and as words whose polarity depends on the domain; part of it is a miscalibrated decision threshold that can be corrected without labels.
+
+\section*{Limitations}
+
+Only six of the seven planned target domains were available (the drug review dataset was withdrawn), so the distance--drop correlation, though significant, rests on six points. The MPQA lexicon could not be obtained, so the lexicon comparison uses one lexicon. Target samples of 2,000 texts limit word-level polarity estimates; the same-size control quantifies this but cannot remove it. Domains differ in text length (25 to 270 tokens), which affects both accuracy and the distance measure. The manual error analysis has a single annotator, and its re-labelling agreement check needs a gap of a week, which did not fit before the submission deadline. The extension uses the target test texts, without labels, as its unlabelled data, and its balance step assumes the target class balance matches the source's.
+
+\section*{Ethics Statement}
+
+All resources are free for non-commercial research and are used under their terms; raw data is never redistributed (the repository holds download scripts and text-free results), and annotation sheets containing review text stay local. No personal data is collected. The drug reviews were planned only for studying language, not for any medical conclusion.
+
+\bibliography{references}
+
+\end{document}

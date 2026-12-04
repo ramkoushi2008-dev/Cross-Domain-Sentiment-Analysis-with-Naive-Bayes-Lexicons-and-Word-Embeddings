@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Test set & $<$50 & 50--149 & 150--299 & $\geq$300 \\
+\midrule
+IMDB & 0.83 / 0.85 & 0.82 / 0.85 & 0.80 / 0.82 & 0.81 / 0.82 \\
+DVD & 0.75 / 0.79 & 0.78 / 0.81 & 0.77 / 0.80 & 0.79 / 0.83 \\
+Books & 0.75 / 0.81 & 0.77 / 0.80 & 0.79 / 0.82 & 0.71 / 0.74 \\
+Yelp & 0.76 / 0.84 & 0.71 / 0.81 & 0.70 / 0.77 & 0.72 / 0.77 \\
+Kitchen & 0.69 / 0.78 & 0.67 / 0.74 & 0.65 / 0.69 & -- \\
+Electr. & 0.64 / 0.73 & 0.64 / 0.72 & 0.64 / 0.68 & 0.54 / 0.60 \\
+Finance & 0.59 / 0.61 & -- & -- & -- \\
+\bottomrule
+\end{tabular}}
+\caption{Baseline / combined accuracy by text length (tokens); bands with fewer than 100 texts omitted.}
+\label{tab:length}
+\end{table}

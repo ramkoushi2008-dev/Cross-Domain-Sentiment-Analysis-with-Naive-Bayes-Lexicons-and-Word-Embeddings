@@ -49,7 +49,8 @@ python scripts/run_adaptation.py    # extension: unsupervised domain adaptation 
 python scripts/update_readme_results.py  # regenerate the cross-domain tables below from results/
 python scripts/make_error_sheet.py  # error-analysis sheet to label (see annotation/GUIDE.md)
 python scripts/run_error_analysis.py  # summarise labels, Cohen's kappa between passes
-python report/build_report.py       # final report PDF, built from results/ -> report/final_report.pdf
+python report/acl/build_latex.py    # ACL-format LaTeX report -> report/acl/ and report/acl_overleaf.zip
+python report/build_report.py       # quick PDF draft of the report (not ACL format)
 python tests/test_core.py            # unit tests
 ```
 
@@ -104,7 +105,7 @@ must be placed in `data/raw/mpqa/` by hand after the request form.
         sheet, guide and analysis scripts
   - [ ] Labelling pass 1 (in progress)
   - [ ] Re-labelling 10% after at least a week, Cohen's kappa
-  - [ ] Final report (draft in `report/final_report.pdf`; error-analysis section pending)
+  - [x] Final report in ACL format (`report/acl/`, compiled on Overleaf from `report/acl_overleaf.zip`)
 
 ## Results so far
 

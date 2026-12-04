@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{lccccccc|c}
+\toprule
+Model & IMDB & DVD & Books & Yelp & Kitchen & Electr. & Finance & Mean (6) \\
+\midrule
+Baseline & 0.808 & 0.774 & 0.761 & 0.717 & 0.665 & 0.634 & 0.589 & 0.690 \\
+\midrule
++ Hu \& Liu & +1.5$^*$ & +1.6$^*$ & +0.6 & +6.2$^*$ & +4.4$^*$ & +3.9$^*$ & +2.1$^*$ & 0.721 \\
++ Expanded lexicon & +1.5$^*$ & +1.8$^*$ & +0.7 & +6.2$^*$ & +4.2$^*$ & +3.9$^*$ & +2.0$^*$ & 0.722 \\
+\texttt{NOT\_} next 2 & +0.8$^*$ & +1.5$^*$ & +1.9$^*$ & +1.5$^*$ & +3.1$^*$ & +2.1$^*$ & +0.3 & 0.708 \\
++ Hu \& Liu, flipped & +1.5$^*$ & +2.0$^*$ & +1.5$^*$ & +6.6$^*$ & +5.4$^*$ & +4.6$^*$ & +2.3$^*$ & 0.727 \\
+Combined & +2.2$^*$ & +3.3$^*$ & +3.4$^*$ & +8.3$^*$ & +6.8$^*$ & +7.0$^*$ & +2.5$^*$ & 0.742 \\
+\bottomrule
+\end{tabular}
+\caption{Cross-domain results. First row: baseline accuracy; other rows: change vs the baseline in points ($^*$: significant, Holm-corrected McNemar, $p<0.05$). Last column: mean accuracy over the six target domains. Per-class precision, recall, confusion matrices and bootstrap intervals are in the repository.}
+\label{tab:cross}
+\end{table*}

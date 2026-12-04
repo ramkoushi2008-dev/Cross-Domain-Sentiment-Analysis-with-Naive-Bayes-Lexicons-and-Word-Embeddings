@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llrr}
+\toprule
+Domain & Source & Texts used & Tokens \\
+\midrule
+IMDB train / val / test & \citet{maas2011} & 20,000 / 5,000 / 25,000 & 262 \\
+Amazon books & \citet{blitzer2007} & 2,000 & 198 \\
+Amazon DVD & \citet{blitzer2007} & 2,000 & 194 \\
+Amazon electronics & \citet{blitzer2007} & 2,000 & 125 \\
+Amazon kitchen & \citet{blitzer2007} & 2,000 & 105 \\
+Yelp & \citet{zhang2015} & 2,000 & 157 \\
+Financial news & \citet{malo2014} & 1,208 & 25 \\
+Drug reviews & \citet{grasser2018} & \multicolumn{2}{l}{withdrawn} \\
+\bottomrule
+\end{tabular}}
+\caption{Data. Target domains are balanced samples (at most 1,000 texts per class); Tokens is the mean length.}
+\label{tab:data}
+\end{table}
